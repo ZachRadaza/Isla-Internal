@@ -7,6 +7,8 @@ import LoadingButton from '../components/global/LoadingButton.vue';
 import LoadingOverlay from '../components/global/LoadingOverlay.vue';
 import useBusiness from '../composables/useBusiness.js';
 
+const ROLE_OWNER = 'owner';
+
 const { currentBusinessId, member } = useBusinessMember();
 const { userBusinesses } = useBusiness();
 const { userInitialized } = useUser();
@@ -19,7 +21,7 @@ const roles = ref([]);
 
 const businessMembers = ref([]);
 const businessMembersDisplayed = ref([]);
-const owner = computed(() => businessMembers.value.find(member => member.role === 'owner'));
+const owner = computed(() => businessMembers.value.find(member => member.role === ROLE_OWNER));
 const isBusinessMembersEditing = ref(false);
 const loadingMember = ref(false);
 const errorMember = ref(null);
@@ -220,12 +222,13 @@ function cancelVerifiedEmails(){
                                 v-if="isBusinessMembersEditing" 
                                 v-model="member.role" 
                                 @change="member.edited = true"
+                                :disabled="member.role === ROLE_OWNER"
                             >
                                 <option 
                                     v-for="role in roles" 
                                     :key="role"
                                     :value="role"
-                                    :disabled="role === 'owner'"
+                                    :disabled="role === ROLE_OWNER"
                                 >
                                     {{ role }}
                                 </option>
