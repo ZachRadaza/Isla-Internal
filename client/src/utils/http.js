@@ -21,9 +21,15 @@ async function request(url, method, body){
     const data = await response.json();
 
     if(!response.ok)
-        throw data.message;
+        throw { 
+            message: data.message,
+            status: response.status
+        };
 
-    return data;
+    return {
+        ...data,
+        status: response.status
+    };
 }
 
 export const httpRequest = {

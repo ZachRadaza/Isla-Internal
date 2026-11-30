@@ -10,6 +10,13 @@ export async function getAllUsers(){
         .toArray();
 }
 
+export async function getUsers(userIds){
+    return getMongoDb()
+        .collection(USERS_COLLECTION)
+        .find({ _id: { $in: userIds }})
+        .toArray();
+}
+
 export async function getUserById(userId){
     return getMongoDb()
         .collection(USERS_COLLECTION)

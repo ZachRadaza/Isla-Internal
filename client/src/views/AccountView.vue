@@ -72,8 +72,8 @@ main{
 
 #account__view-title{
     position: sticky;
-    top: var(--space-7);
-    align-self: flex-start;
+    top: calc(var(--space-7) + var(--space-3));
+    align-self: start;
     display: flex;
     flex-direction: column;
     gap: var(--space-6);

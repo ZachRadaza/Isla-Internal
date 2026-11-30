@@ -19,7 +19,7 @@ async function loadMember(businessId){
 
         error.value = null;
     } catch(e){
-        error.value = e;
+        error.value = e.message;
     }finally{
         loading.value = false;
     }

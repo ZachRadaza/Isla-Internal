@@ -227,6 +227,22 @@ input, textarea, .input{
 .input:has(:invalid){
     border-color: var(--color-red);
 }
+
+/* Select */
+select{
+    font-size: var(--font-size-md);
+    font-family: var(--font-body);
+    padding: var(--space-3);
+    border-radius: var(--border-rd-md);
+    border: var(--border-wd-sm) solid var(--color-black);
+    background: var(--color-white);
+    cursor: pointer;
+}
+
+select:is(:hover, :focus-visible){
+    background: var(--color-grey-light);
+}
+
 /* cheeckbox */
 input[type="checkbox"]{
     width: 20px;
