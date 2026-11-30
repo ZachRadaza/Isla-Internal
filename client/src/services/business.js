@@ -10,6 +10,10 @@ export async function getBusinessMember(businessId){
     return httpRequest.get(`${BUSINESS_ENDPOINT}/memberinfo/${businessId}`);
 }
 
+export async function getBusinessMembers(businessId){
+    return httpRequest.get(`${BUSINESS_ENDPOINT}/members/${businessId}`);
+}
+
 export async function getQABusinessId(){
     return httpRequest.get(`${BUSINESS_ENDPOINT}/qabusiness/`);
 }

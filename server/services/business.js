@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
 import { getMongoDb } from "../db/mongo.js";
-import { getRole, getRoles } from "./roles.js";
+import { getAllRoles, getRole, getRoles } from "./roles.js";
+import { getUsers } from "./users.js";
 
 const BUSINESS_COLLECTION = 'business';
 const BUSINESS_MEMBERS_COLLECTION = 'business_members';
@@ -107,6 +108,46 @@ export async function getBusinessMember({ businessId, userId }){
         permissions: role?.permissions,
         ...member,
     };
+}
+
+export async function getBusinessMembers(businessId){
+    const [members, roles] = await Promise.all([
+        getMongoDb()
+            .collection(BUSINESS_MEMBERS_COLLECTION)
+            .find({ businessId: new ObjectId(businessId)})
+            .toArray(),
+        getAllRoles()
+    ]);
+
+    const userIds = members.map(member => member.userId);
+
+    const users = await getUsers(userIds);
+
+    const roleMapped = new Map(
+        roles.map(role => [
+            role._id.toString(),
+            role
+        ])
+    );
+    const usersMapped = new Map(
+        users.map(user => [
+            user._id.toString(),
+            user
+        ])
+    );
+
+    return members.map(member => {
+        const role = roleMapped.get(member.roleId.toString());
+        const user = usersMapped.get(member.userId.toString());
+
+        return {
+            _id: member?._id,
+            role: role?.name,
+            permissions: role?.permissions,
+            ...user,
+            ...member,
+        };
+    });
 }
 
 export async function getUsersBusiness(userId){

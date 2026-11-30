@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { getVerifiedEmails, updateVerifiedEmails } from '../services/business';
+import { getBusinessMembers, getVerifiedEmails, updateVerifiedEmails } from '../services/business';
 import useBusinessMember from '../composables/useBusinessMember';
 import useUser from '../composables/useUser';
 import LoadingButton from '../components/global/LoadingButton.vue';
@@ -11,7 +11,9 @@ const { currentBusinessId } = useBusinessMember();
 const { userBusinesses } = useBusiness();
 const { userInitialized } = useUser();
 
-const currentBusiness = computed(() => userBusinesses.value.find((business) => business._id === currentBusinessId));
+const currentBusiness = computed(() => userBusinesses.value.find((business) => business._id === currentBusinessId.value));
+
+const businessMembers = ref([]);
 
 const verifiedEmails = ref([]);
 const verifiedEmailsDisplayed = ref([]);
@@ -22,7 +24,29 @@ const verifiedEmailToAdd = ref('');
 const loading = ref(false);
 const error = ref(null);
 
-watch(userInitialized, loadVerifiedEmails, { immediate: true });
+watch(userInitialized, () => {
+    loadBusinessMembers();
+    loadVerifiedEmails();
+}, { immediate: true });
+
+async function loadBusinessMembers(){
+    if(!currentBusinessId.value)
+        return;
+
+    loading.value = true;
+    
+    try{
+        const { businessMembers: members } = await getBusinessMembers(currentBusinessId.value);
+        businessMembers.value = members;
+        console.log(members);
+
+        error.value = null;
+    } catch(error){
+        error.value = e;
+    } finally{
+        loading.value = false;
+    }
+}
 
 async function loadVerifiedEmails(){
     if(!currentBusinessId.value)
@@ -94,85 +118,118 @@ function cancelVerifiedEmails(){
 </script>
 <template>
     <main>
-        <h2>Business Info</h2>
+        <div id="business__view-title">
+            <h2 class="business__view-title">{{ currentBusiness?.name }}'s Info</h2>
+            <h4 class="business__view-owner">Owner: {{  }}</h4>
+        </div>
 
         <!-- bidness info-->
-        <div>
-            <!-- To Do-->
-        </div>
-
-        <!-- Verified Emails -->
-        <div class="business__verified-emails">
-            <!-- Verified Emails header-->
-            <div class="business__verified-emails-header">
-                <h4>Verified Emails Invitations</h4>
-
-                <!-- Verified Email Header btns -->
-                <button
-                    v-if="!isVerifiedEmailsEditing"
-                    @click="isVerifiedEmailsEditing = !isVerifiedEmailsEditing"
-                >
-                    Edit
-                </button>
-                <div v-else class="business__verified-emails-header-btns">
-                    <button @click="cancelVerifiedEmails">
-                        Cancel
-                    </button>
-                    <LoadingButton 
-                        class="btn-primary" 
-                        :loading="loading"
-                        @click="saveVerifiedEmails"
-                    >
-                        Save
-                    </LoadingButton>
+        <div id="business__view-content">
+            <!-- Members -->
+            <div>
+                <div>
+                    <h4>Members</h4>
+                    <div>
+                        <p>Sort</p>
+                        <button>Temp</button>
+                    </div>
                 </div>
+                <ol>
+                    <LoadingOverlay :loading />
+                    <li
+                        v-for="member in businessMembers"
+                        :key="member._id"
+                    >{{ member.firstName }} {{ member.lastName }}</li>
+                </ol>
             </div>
 
-            <!-- Verified Email list-->
-            <ol class="business__verified-emails-list">
-                <LoadingOverlay :loading />
-                <div v-if="verifiedEmailsDisplayed.length === 0 && !isVerifiedEmailsEditing">
-                    No Current Verified Emails
+            <!-- Verified Emails -->
+            <div class="business__verified-emails">
+                <!-- Verified Emails header-->
+                <div class="business__verified-emails-header">
+                    <h4>Verified Email Invitations</h4>
+
+                    <!-- Verified Email Header btns -->
+                    <button
+                        v-if="!isVerifiedEmailsEditing"
+                        @click="isVerifiedEmailsEditing = !isVerifiedEmailsEditing"
+                    >
+                        Edit
+                    </button>
+                    <div v-else class="business__verified-emails-header-btns">
+                        <button @click="cancelVerifiedEmails">
+                            Cancel
+                        </button>
+                        <LoadingButton 
+                            class="btn-primary" 
+                            :loading="loading"
+                            @click="saveVerifiedEmails"
+                        >
+                            Save
+                        </LoadingButton>
+                    </div>
                 </div>
 
-                <li v-for="email in verifiedEmailsDisplayed" :key="email._id">
-                    <div class="business__verified-email">
-                        <input 
-                            v-model="email.email" 
-                            :disabled="!isVerifiedEmailsEditing"
-                        />
-                        <button @click="deleteVerifiedEmail(email)" v-if="isVerifiedEmailsEditing">
-                            Delete
-                        </button>
+                <!-- Verified Email list-->
+                <ol class="business__verified-emails-list">
+                    <LoadingOverlay :loading />
+                    <div v-if="verifiedEmailsDisplayed.length === 0 && !isVerifiedEmailsEditing">
+                        No Current Verified Emails
                     </div>
-                </li>
-                <!-- Adding one -->
-                <li v-if="isVerifiedEmailsEditing">
-                    <div class="business__verified-email">
-                        <input 
-                            v-model="verifiedEmailToAdd" 
-                            @keyup.enter="addVerifiedEmail"
-                        />
-                        <button 
-                            @click="addVerifiedEmail"
-                            class="btn-primary"
-                            :disabled="verifiedEmailToAdd.length === 0"
-                        >
-                            Add Email
-                        </button>
-                    </div>
-                </li>
-            </ol>
-        </div>
+
+                    <li v-for="email in verifiedEmailsDisplayed" :key="email._id">
+                        <div class="business__verified-email">
+                            <input 
+                                v-model="email.email" 
+                                :disabled="!isVerifiedEmailsEditing"
+                            />
+                            <button @click="deleteVerifiedEmail(email)" v-if="isVerifiedEmailsEditing">
+                                Delete
+                            </button>
+                        </div>
+                    </li>
+                    <!-- Adding one -->
+                    <li v-if="isVerifiedEmailsEditing">
+                        <div class="business__verified-email">
+                            <input 
+                                v-model="verifiedEmailToAdd" 
+                                @keyup.enter="addVerifiedEmail"
+                            />
+                            <button 
+                                @click="addVerifiedEmail"
+                                class="btn-primary"
+                                :disabled="verifiedEmailToAdd.length === 0"
+                            >
+                                Add Email
+                            </button>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </div>        
     </main>
 </template>
 <style scoped>
 
 main{
+    position: relative;
+    display: grid;
+    grid-template-columns: 3fr 7fr;
+    padding: var(--space-7);
+    gap: var(--space-6);
+}
+
+#business__view-title{
     display: flex;
     flex-direction: column;
-    padding: var(--space-6);
     gap: var(--space-4);
+}
+
+#business__view-content{
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: 100%;
 }
 
 .business__verified-emails{

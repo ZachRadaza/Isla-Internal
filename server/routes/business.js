@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { requireAuth } from "../middleware/auth.js";
-import { insertBusiness, getAllBusiness, getBusiness, updateBusiness, addUserToBusiness, removeUserFromBusiness, getUsersBusiness, getBusinessMember, getQABusinessId, usedVerifiedEmail, getVerifiedEmails, updateVerifiedEmails, deleteVerifiedEmails, verifyBusinessEmail } from "../services/business.js";
+import { insertBusiness, getAllBusiness, getBusiness, updateBusiness, addUserToBusiness, removeUserFromBusiness, getUsersBusiness, getBusinessMember, getQABusinessId, usedVerifiedEmail, getVerifiedEmails, updateVerifiedEmails, deleteVerifiedEmails, verifyBusinessEmail, getBusinessMembers } from "../services/business.js";
 import { isDuplicateHandler, isValidString } from "../services/utils.js";
 import { getDefaultRoleId, getOwnerRoleId } from "../services/roles.js";
 import { canEditBusiness, canInviteMembers, canViewBusiness, checkPermission } from "../middleware/permissions.js";
@@ -198,6 +198,20 @@ async function listBusinessMember(req, res, next){
     }
 }
 
+async function listBusinessMembers(req, res, next){
+    try{
+        const { businessId } = req.params;
+
+        const businessMembers = await getBusinessMembers(businessId);
+
+        res.status(200).json({
+            businessMembers
+        });
+    } catch(error){
+        next(error);
+    }
+}
+
 async function listVerifiedEmails(req, res, next){
     try{
         const { businessId } = req.params;
@@ -235,6 +249,8 @@ async function editVerifiedEmails(req, res, next){
 
 businessRouter.get('/memberof/:userId', requireAuth, requireUserId, listAllUsersBusiness);
 businessRouter.get('/memberinfo/:businessId', requireAuth, requireBusinessId, listBusinessMember);
+
+businessRouter.get('/members/:businessId', requireAuth, requireBusinessId, canViewBusiness, listBusinessMembers);
 
 businessRouter.get('/verifiedemails/:businessId', requireAuth, requireBusinessId, canInviteMembers, listVerifiedEmails);
 businessRouter.put('/verifiedemails/:businessId', requireAuth, requireBusinessId, canInviteMembers, editVerifiedEmails);
