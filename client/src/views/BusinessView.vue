@@ -14,6 +14,7 @@ const { userInitialized } = useUser();
 const currentBusiness = computed(() => userBusinesses.value.find((business) => business._id === currentBusinessId.value));
 
 const businessMembers = ref([]);
+const owner = computed(() => businessMembers.value.find(member => member.role === 'owner'));
 
 const verifiedEmails = ref([]);
 const verifiedEmailsDisplayed = ref([]);
@@ -38,7 +39,6 @@ async function loadBusinessMembers(){
     try{
         const { businessMembers: members } = await getBusinessMembers(currentBusinessId.value);
         businessMembers.value = members;
-        console.log(members);
 
         error.value = null;
     } catch(error){
@@ -120,21 +120,27 @@ function cancelVerifiedEmails(){
     <main>
         <div id="business__view-title">
             <h2 class="business__view-title">{{ currentBusiness?.name }}'s Info</h2>
-            <h4 class="business__view-owner">Owner: {{  }}</h4>
+            <h4 
+                v-if="owner"
+                class="business__view-owner"
+            >
+                Owner: {{ `${owner.firstName} ${owner.lastName}` }}
+            </h4>
         </div>
 
         <!-- bidness info-->
         <div id="business__view-content">
             <!-- Members -->
-            <div>
-                <div>
+            <div class="business__members">
+                <div class="business__members-header">
                     <h4>Members</h4>
-                    <div>
-                        <p>Sort</p>
-                        <button>Temp</button>
+                    <div class="business__members-header-options">
+                        <button>Sort</button>
+                        <button>Filter</button>
+                        <button>Edit Roles</button>
                     </div>
                 </div>
-                <ol>
+                <ol class="business__members-list">
                     <LoadingOverlay :loading />
                     <li
                         v-for="member in businessMembers"
@@ -173,36 +179,32 @@ function cancelVerifiedEmails(){
                 <!-- Verified Email list-->
                 <ol class="business__verified-emails-list">
                     <LoadingOverlay :loading />
-                    <div v-if="verifiedEmailsDisplayed.length === 0 && !isVerifiedEmailsEditing">
+                    <div class="business__verified-emails-none" v-if="verifiedEmailsDisplayed.length === 0 && !isVerifiedEmailsEditing">
                         No Current Verified Emails
                     </div>
 
                     <li v-for="email in verifiedEmailsDisplayed" :key="email._id">
-                        <div class="business__verified-email">
-                            <input 
-                                v-model="email.email" 
-                                :disabled="!isVerifiedEmailsEditing"
-                            />
-                            <button @click="deleteVerifiedEmail(email)" v-if="isVerifiedEmailsEditing">
-                                Delete
-                            </button>
-                        </div>
+                        <input 
+                            v-model="email.email" 
+                            :disabled="!isVerifiedEmailsEditing"
+                        />
+                        <button @click="deleteVerifiedEmail(email)" v-if="isVerifiedEmailsEditing">
+                            Delete
+                        </button>
                     </li>
                     <!-- Adding one -->
                     <li v-if="isVerifiedEmailsEditing">
-                        <div class="business__verified-email">
-                            <input 
-                                v-model="verifiedEmailToAdd" 
-                                @keyup.enter="addVerifiedEmail"
-                            />
-                            <button 
-                                @click="addVerifiedEmail"
-                                class="btn-primary"
-                                :disabled="verifiedEmailToAdd.length === 0"
-                            >
-                                Add Email
-                            </button>
-                        </div>
+                        <input 
+                            v-model="verifiedEmailToAdd" 
+                            @keyup.enter="addVerifiedEmail"
+                        />
+                        <button 
+                            @click="addVerifiedEmail"
+                            class="btn-primary"
+                            :disabled="verifiedEmailToAdd.length === 0"
+                        >
+                            Add Email
+                        </button>
                     </li>
                 </ol>
             </div>
@@ -220,6 +222,8 @@ main{
 }
 
 #business__view-title{
+    position: sticky;
+    top: var(--space-7);
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
@@ -232,44 +236,55 @@ main{
     width: 100%;
 }
 
-.business__verified-emails{
+.business__verified-emails,
+.business__members{
     display: flex;
     flex-direction: column;
 }
 
-.business__verified-emails-header{
+.business__verified-emails-header,
+.business__members-header{
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
+    border-bottom: var(--border-wd-sm) solid var(--color-black);
+    padding: var(--space-3);
+    align-items: end;
 }
 
-.business__verified-emails-header-btns{
+.business__verified-emails-header-btns,
+.business__members-header-options
+{
     display: flex;
     flex-direction: row;
     gap: var(--space-3);
 }
 
-.business__verified-emails ol{
+.business__verified-emails-list{
     margin: 0;
 }
 
-.business__verified-email{
+.business__verified-emails-list li{
     margin: var(--space-2) 0;
     width: 100%;
 }
 
-.business__verified-email input{
+.business__verified-emails-list li input{
     margin-right: var(--space-3);
     width: clamp(150px, 30vw, 500px);
 }
 
-.business__verified-email input:disabled{
+.business__verified-emails-list li input:disabled{
     border-color: transparent;
 }
 
-.business__verified-email button{
+.business__verified-emails-list li button{
     float: right;
+}
+
+.business__verified-emails-none{
+    padding: var(--space-4);
 }
 
 </style>
