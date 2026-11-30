@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, ref, toRaw, watch } from 'vue';
 import { getBusinessMembers, getRoles, getVerifiedEmails, updateBusinessMembers, updateVerifiedEmails } from '../services/business';
 import useBusinessMember from '../composables/useBusinessMember';
 import useUser from '../composables/useUser';
@@ -57,7 +57,7 @@ async function loadBusinessMembers(){
     try{
         const { businessMembers: members } = await getBusinessMembers(currentBusinessId.value);
         businessMembers.value = members;
-        businessMembersDisplayed.value = [...structuredClone(members)];
+        businessMembersDisplayed.value = structuredClone(members);
 
         errorMember.value = null;
     } catch(e){
@@ -68,7 +68,7 @@ async function loadBusinessMembers(){
 }
 
 function cancelBusinessMembers(){
-    businessMembersDisplayed.value = [...businessMembers.value];
+    businessMembersDisplayed.value = structuredClone(toRaw(businessMembers.value));
     isBusinessMembersEditing.value = false;
 }
 
@@ -106,7 +106,7 @@ async function loadVerifiedEmails(){
     try{
         const { verifiedEmails: emails } = await getVerifiedEmails(currentBusinessId.value);
         verifiedEmails.value = emails;
-        verifiedEmailsDisplayed.value = [...structuredClone(emails)];
+        verifiedEmailsDisplayed.value = structuredClone(emails);
 
         errorEmail.value = null;
     } catch(e){
@@ -160,7 +160,7 @@ async function saveVerifiedEmails(){
 }
 
 function cancelVerifiedEmails(){
-    verifiedEmailsDisplayed.value = [...verifiedEmails.value];
+    verifiedEmailsDisplayed.value = structuredClone(toRaw(verifiedEmails.value));
     isVerifiedEmailsEditing.value = false;
 }
 
@@ -225,6 +225,7 @@ function cancelVerifiedEmails(){
                                     v-for="role in roles" 
                                     :key="role"
                                     :value="role"
+                                    :disabled="role === 'owner'"
                                 >
                                     {{ role }}
                                 </option>
