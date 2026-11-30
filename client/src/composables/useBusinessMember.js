@@ -16,6 +16,7 @@ async function loadMember(businessId){
     try{
         const { businessMember } = await getBusinessMember(businessId);
         member.value = businessMember;
+        console.log(businessMember);
 
         error.value = null;
     } catch(e){

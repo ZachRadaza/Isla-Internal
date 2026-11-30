@@ -7,23 +7,26 @@ import LoadingButton from '../components/global/LoadingButton.vue';
 import LoadingOverlay from '../components/global/LoadingOverlay.vue';
 import useBusiness from '../composables/useBusiness.js';
 
-const { currentBusinessId } = useBusinessMember();
+const { currentBusinessId, member } = useBusinessMember();
 const { userBusinesses } = useBusiness();
 const { userInitialized } = useUser();
 
 const currentBusiness = computed(() => userBusinesses.value.find((business) => business._id === currentBusinessId.value));
+const canEditMembers = computed(() => member.permissions?.includes('manage_members') ?? false);
+const canInviteMembers = computed(() => member.permissions?.includes('invite_members') ?? false);
 
 const businessMembers = ref([]);
 const owner = computed(() => businessMembers.value.find(member => member.role === 'owner'));
+const loadingMember = ref(false);
+const errorMember = ref(null);
 
 const verifiedEmails = ref([]);
 const verifiedEmailsDisplayed = ref([]);
 const verifiedEmailsDeleted = ref([]);
 const isVerifiedEmailsEditing = ref(false);
 const verifiedEmailToAdd = ref('');
-
-const loading = ref(false);
-const error = ref(null);
+const loadingEmail = ref(false);
+const errorEmail = ref(null);
 
 watch(userInitialized, () => {
     loadBusinessMembers();
@@ -34,36 +37,36 @@ async function loadBusinessMembers(){
     if(!currentBusinessId.value)
         return;
 
-    loading.value = true;
+    loadingMember.value = true;
     
     try{
         const { businessMembers: members } = await getBusinessMembers(currentBusinessId.value);
         businessMembers.value = members;
 
-        error.value = null;
-    } catch(error){
-        error.value = e;
+        errorMember.value = null;
+    } catch(e){
+        errorMember.value = e;
     } finally{
-        loading.value = false;
+        loadingMember.value = false;
     }
 }
 
 async function loadVerifiedEmails(){
-    if(!currentBusinessId.value)
+    if(!currentBusinessId.value || !canInviteMembers.value)
         return;
 
-    loading.value = true;
+    loadingEmail.value = true;
 
     try{
         const { verifiedEmails: emails } = await getVerifiedEmails(currentBusinessId.value);
         verifiedEmails.value = emails;
         verifiedEmailsDisplayed.value = [...emails];
 
-        error.value = null;
+        errorEmail.value = null;
     } catch(e){
-        error.value = e;
+        errorEmail.value = e.message;
     } finally{
-        loading.value = false;
+        loadingEmail.value = false;
     }
 
 }
@@ -86,7 +89,7 @@ function deleteVerifiedEmail(verifiedEmail){
 }
 
 async function saveVerifiedEmails(){
-    loading.value = true;
+    loadingEmail.value = true;
 
     try{
         const emails = verifiedEmailsDisplayed.value.map((em) => {
@@ -102,9 +105,9 @@ async function saveVerifiedEmails(){
 
         window.location.reload();
     } catch(e){
-        error.value = e;
+        errorEmail.value = e;
     } finally{
-        loading.value = false;
+        loadingEmail.value = false;
     }
 
     isVerifiedEmailsEditing.value = false;
@@ -137,11 +140,11 @@ function cancelVerifiedEmails(){
                     <div class="business__members-header-options">
                         <button>Sort</button>
                         <button>Filter</button>
-                        <button>Edit Roles</button>
+                        <button v-if="canEditMembers">Edit Roles</button>
                     </div>
                 </div>
                 <ol class="business__members-list">
-                    <LoadingOverlay :loading />
+                    <LoadingOverlay :loading="loadingMember" />
                     <li
                         v-for="member in businessMembers"
                         :key="member._id"
@@ -150,7 +153,7 @@ function cancelVerifiedEmails(){
             </div>
 
             <!-- Verified Emails -->
-            <div class="business__verified-emails">
+            <div class="business__verified-emails" v-if="canInviteMembers">
                 <!-- Verified Emails header-->
                 <div class="business__verified-emails-header">
                     <h4>Verified Email Invitations</h4>
@@ -178,7 +181,7 @@ function cancelVerifiedEmails(){
 
                 <!-- Verified Email list-->
                 <ol class="business__verified-emails-list">
-                    <LoadingOverlay :loading />
+                    <LoadingOverlay :loading="loadingEmail" />
                     <div class="business__verified-emails-none" v-if="verifiedEmailsDisplayed.length === 0 && !isVerifiedEmailsEditing">
                         No Current Verified Emails
                     </div>
