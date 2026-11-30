@@ -308,10 +308,11 @@ main{
 
 #business__view-title{
     position: sticky;
-    top: var(--space-7);
+    top: calc(var(--space-7) + var(--space-3));
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+    align-self: start;
 }
 
 #business__view-content{

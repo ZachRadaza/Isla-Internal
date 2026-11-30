@@ -261,24 +261,20 @@ async function editBusinessMembers(req, res, next){
 }
 
 async function editVerifiedEmails(req, res, next){
-    try{
-        const { businessId } = req.params;
-        const { deletedEmails, emails } = req.body;
+    const { businessId } = req.params;
+    const { deletedEmails, emails } = req.body;
 
-        const [editedEmails, removedEmails] = await Promise.all([
-            updateVerifiedEmails({ emails, businessId }),
-            deleteVerifiedEmails({ businessId, emails: deletedEmails })
-        ]);
+    const [editedEmails, removedEmails] = await Promise.all([
+        updateVerifiedEmails({ emails, businessId }),
+        deleteVerifiedEmails({ businessId, emails: deletedEmails })
+    ]);
 
-        if(editedEmails?.modifiedCount === 0 || removedEmails?.deletedCount === 0)
-            return res.status(404).json({
-                message: 'nothing was updated'
-            });
+    if(editedEmails?.modifiedCount === 0 || removedEmails?.deletedCount === 0)
+        return res.status(404).json({
+            message: 'nothing was updated'
+        });
 
-        res.status(204).json(req.body);
-    } catch(error){
-        next(error);
-    }
+    res.status(204).json(req.body);
 }
 
 businessRouter.get('/roles/', requireAuth, listRoles);
@@ -290,7 +286,7 @@ businessRouter.get('/members/:businessId', requireAuth, requireBusinessId, canVi
 businessRouter.put('/members/:businessId', requireAuth, requireBusinessId, canManageMembers, editBusinessMembers);
 
 businessRouter.get('/verifiedemails/:businessId', requireAuth, requireBusinessId, canInviteMembers, listVerifiedEmails);
-businessRouter.put('/verifiedemails/:businessId', requireAuth, requireBusinessId, canInviteMembers, editVerifiedEmails);
+businessRouter.put('/verifiedemails/:businessId', requireAuth, requireBusinessId, canInviteMembers, isDuplicateHandler(editVerifiedEmails));
 
 businessRouter.post('/join/:businessId', requireAuth, requireBusinessId, requireVerifiedEmail, isDuplicateHandler(joinBusiness));
 businessRouter.post('/leave/:businessId', requireAuth, requireBusinessId, leaveBusiness);
