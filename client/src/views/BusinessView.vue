@@ -209,19 +209,27 @@ function cancelVerifiedEmails(){
                         v-for="member in businessMembersDisplayed"
                         :key="member._id"
                     >
-                        <h4>{{ member.firstName }} {{ member.lastName }}</h4>
+                        <div class="business__members-item">
+                            <div class="business__members-item-name">
+                                <h4>{{ member.firstName }} {{ member.lastName }}</h4>
+                                <span class="business__members-item-role">{{ member.role }}</span>
+                            </div>
 
-                        <!-- Role -->
-                        <span v-if="!isBusinessMembersEditing">{{ member.role }}</span>
-                        <select v-else v-model="member.role" @change="member.edited = true">
-                            <option 
-                                v-for="role in roles" 
-                                :key="role"
-                                :value="role"
+                            <!-- Role -->
+                            <select 
+                                v-if="isBusinessMembersEditing" 
+                                v-model="member.role" 
+                                @change="member.edited = true"
                             >
-                                {{ role }}
-                            </option>
-                        </select>
+                                <option 
+                                    v-for="role in roles" 
+                                    :key="role"
+                                    :value="role"
+                                >
+                                    {{ role }}
+                                </option>
+                            </select>
+                        </div>
                     </li>
                 </ol>
             </div>
@@ -350,6 +358,23 @@ main{
 
 .business__members-list li{
     padding: var(--space-2);
+}
+
+.business__members-item{
+    display: flex;
+    flex-direction: row;
+    gap: var(--space-6);
+    align-items: start;
+}
+
+.business__members-item-name{
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.business__members-item-role{
+    color: var(--color-blue);
 }
 
 .business__verified-emails-list li input{
