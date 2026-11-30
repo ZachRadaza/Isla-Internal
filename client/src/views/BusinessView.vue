@@ -57,7 +57,7 @@ async function loadBusinessMembers(){
     try{
         const { businessMembers: members } = await getBusinessMembers(currentBusinessId.value);
         businessMembers.value = members;
-        businessMembersDisplayed.value = [...members];
+        businessMembersDisplayed.value = [...structuredClone(members)];
 
         errorMember.value = null;
     } catch(e){
@@ -106,7 +106,7 @@ async function loadVerifiedEmails(){
     try{
         const { verifiedEmails: emails } = await getVerifiedEmails(currentBusinessId.value);
         verifiedEmails.value = emails;
-        verifiedEmailsDisplayed.value = [...emails];
+        verifiedEmailsDisplayed.value = [...structuredClone(emails)];
 
         errorEmail.value = null;
     } catch(e){
