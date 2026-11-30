@@ -22,6 +22,14 @@ export async function getVerifiedEmails(businessId){
     return httpRequest.get(`${BUSINESS_ENDPOINT}/verifiedemails/${businessId}`);
 }
 
+export async function getRoles(){
+    return httpRequest.get(`${BUSINESS_ENDPOINT}/roles/`);
+}
+
+export async function updateBusinessMembers(businessId, { deletedMembers, members }){
+    return httpRequest.put(`${BUSINESS_ENDPOINT}/members/${businessId}`, { deletedMembers, members });
+}
+
 export async function updateVerifiedEmails(businessId, { deletedEmails, emails }){
     return httpRequest.put(`${BUSINESS_ENDPOINT}/verifiedemails/${businessId}`, { deletedEmails, emails });
 }

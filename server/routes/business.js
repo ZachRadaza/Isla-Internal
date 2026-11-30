@@ -1,9 +1,9 @@
 import { Router } from "express";
 import { requireAuth } from "../middleware/auth.js";
-import { insertBusiness, getAllBusiness, getBusiness, updateBusiness, addUserToBusiness, removeUserFromBusiness, getUsersBusiness, getBusinessMember, getQABusinessId, usedVerifiedEmail, getVerifiedEmails, updateVerifiedEmails, deleteVerifiedEmails, verifyBusinessEmail, getBusinessMembers } from "../services/business.js";
+import { insertBusiness, getAllBusiness, getBusiness, updateBusiness, addUserToBusiness, removeUserFromBusiness, getUsersBusiness, getBusinessMember, getQABusinessId, usedVerifiedEmail, getVerifiedEmails, updateVerifiedEmails, deleteVerifiedEmails, verifyBusinessEmail, getBusinessMembers, updateBusinessMembers, deleteBusinessMembers } from "../services/business.js";
 import { isDuplicateHandler, isValidString } from "../services/utils.js";
-import { getDefaultRoleId, getOwnerRoleId } from "../services/roles.js";
-import { canEditBusiness, canInviteMembers, canViewBusiness, checkPermission } from "../middleware/permissions.js";
+import { getAllRoles, getDefaultRoleId, getOwnerRoleId } from "../services/roles.js";
+import { canEditBusiness, canInviteMembers, canManageMembers, canViewBusiness, checkPermission } from "../middleware/permissions.js";
 import { requireUserId } from "./users.js";
 
 const businessRouter = Router();
@@ -60,6 +60,19 @@ const extractBusinessFields = (req, res, next) => {
     };
     next();
 };
+
+async function listRoles(req, res, next){
+    try{
+        const rolesFull = await getAllRoles();
+        const roles = rolesFull.map(role => role.name);
+
+        res.status(200).json({
+            roles
+        });
+    } catch(error){
+        next(error);
+    }
+}
 
 async function listAllBusiness(req, res, next){
     try{
@@ -226,6 +239,27 @@ async function listVerifiedEmails(req, res, next){
     }
 }
 
+async function editBusinessMembers(req, res, next){
+    try{
+        const { businessId } = req.params;
+        const { deletedMembers, members } = req.body;
+
+        const [editedMembers, removedMembers] = await Promise.all([
+            updateBusinessMembers({ members, businessId }),
+            deleteBusinessMembers({ businessId, members: deletedMembers })
+        ]);
+
+        if(editedMembers?.modifiedCount === 0 || removedMembers?.deletedCount === 0)
+            return res.status(404).json({
+                message: 'nothing was updated'
+            });
+
+        res.status(204).json(req.body);
+    } catch(error){
+        next(error);
+    }
+}
+
 async function editVerifiedEmails(req, res, next){
     try{
         const { businessId } = req.params;
@@ -247,10 +281,13 @@ async function editVerifiedEmails(req, res, next){
     }
 }
 
+businessRouter.get('/roles/', requireAuth, listRoles);
+
 businessRouter.get('/memberof/:userId', requireAuth, requireUserId, listAllUsersBusiness);
 businessRouter.get('/memberinfo/:businessId', requireAuth, requireBusinessId, listBusinessMember);
 
 businessRouter.get('/members/:businessId', requireAuth, requireBusinessId, canViewBusiness, listBusinessMembers);
+businessRouter.put('/members/:businessId', requireAuth, requireBusinessId, canManageMembers, editBusinessMembers);
 
 businessRouter.get('/verifiedemails/:businessId', requireAuth, requireBusinessId, canInviteMembers, listVerifiedEmails);
 businessRouter.put('/verifiedemails/:businessId', requireAuth, requireBusinessId, canInviteMembers, editVerifiedEmails);

@@ -196,6 +196,34 @@ export async function getVerifiedEmails(businessId){
         .toArray();
 }
 
+export async function updateBusinessMembers({ members, businessId }){
+    if(!members || members?.length === 0)
+        return;
+
+    const roles = await getAllRoles();
+
+    const roleMapped = new Map(
+        roles.map(role => [
+            role.name,
+            role._id.toString()
+        ])
+    );
+
+    return getMongoDb()
+        .collection(BUSINESS_MEMBERS_COLLECTION)
+        .bulkWrite(
+            members.map(({ _id, role }) => ({
+                updateOne: {
+                    filter: { _id: new ObjectId(_id), businessId: new ObjectId(businessId) },
+                    update: { $set: { 
+                        roleId: new ObjectId(roleMapped.get(role)), 
+                        updatedAt: new Date() 
+                    }}
+                }
+            }))
+        );
+}
+
 export async function updateVerifiedEmails({ emails, businessId }){
     if(!emails || emails?.length === 0)
         return;
@@ -208,7 +236,7 @@ export async function updateVerifiedEmails({ emails, businessId }){
 
                 return {
                     updateOne: {
-                        filter: { _id: id },
+                        filter: { _id: id, businessId: new ObjectId(businessId) },
                         update: { 
                             $set: { 
                                 ...updates, 
@@ -233,6 +261,19 @@ export async function usedVerifiedEmail({ businessId, email }){
         .updateOne(
             { businessId: new ObjectId(businessId), email},
             { $set: { used: true}}
+        );
+}
+
+export async function deleteBusinessMembers({ businessId, members }){
+    if(!members || members?.length === 0)
+        return;
+
+    return getMongoDb()
+        .collection(BUSINESS_MEMBERS_COLLECTION)
+        .bulkWrite(
+            members.map(({ member }) => ({
+                deleteOne: { filter: { businessId: new ObjectId(businessId), member }}
+            }))
         );
 }
 

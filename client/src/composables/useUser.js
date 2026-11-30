@@ -22,7 +22,7 @@ async function login(email, password){
         error.value = null;
     } catch(e){
         console.error('Error in logging in: ', e);
-        error.value = e;
+        error.value = e.message;
     } finally{
         loading.value = false;
     }
@@ -56,7 +56,7 @@ async function register(email, password, firstName, lastName){
         error.value = null;
     } catch(e){
         console.error("Error in registering user: ", e);
-        error.value = e;
+        error.value = e.message;
     } finally{
         loading.value = false;
     }
@@ -73,7 +73,7 @@ async function logout(){
         window.location.reload();
     } catch(e){
         console.error("Error in logging out user: ", e);
-        error.value = e;
+        error.value = e.message;
     }finally{
         loading.value = false;
     }

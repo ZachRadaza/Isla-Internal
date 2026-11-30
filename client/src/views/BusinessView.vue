@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { getBusinessMembers, getVerifiedEmails, updateVerifiedEmails } from '../services/business';
+import { getBusinessMembers, getRoles, getVerifiedEmails, updateBusinessMembers, updateVerifiedEmails } from '../services/business';
 import useBusinessMember from '../composables/useBusinessMember';
 import useUser from '../composables/useUser';
 import LoadingButton from '../components/global/LoadingButton.vue';
@@ -12,11 +12,15 @@ const { userBusinesses } = useBusiness();
 const { userInitialized } = useUser();
 
 const currentBusiness = computed(() => userBusinesses.value.find((business) => business._id === currentBusinessId.value));
-const canEditMembers = computed(() => member.permissions?.includes('manage_members') ?? false);
-const canInviteMembers = computed(() => member.permissions?.includes('invite_members') ?? false);
+const canEditMembers = computed(() => member.value?.permissions.includes('manage_members') ?? false);
+const canInviteMembers = computed(() => member.value?.permissions.includes('invite_members') ?? false);
+
+const roles = ref([]);
 
 const businessMembers = ref([]);
+const businessMembersDisplayed = ref([]);
 const owner = computed(() => businessMembers.value.find(member => member.role === 'owner'));
+const isBusinessMembersEditing = ref(false);
 const loadingMember = ref(false);
 const errorMember = ref(null);
 
@@ -29,19 +33,31 @@ const loadingEmail = ref(false);
 const errorEmail = ref(null);
 
 watch(userInitialized, () => {
+    if(!currentBusinessId.value)
+        return;
+
+    loadRoles();
     loadBusinessMembers();
     loadVerifiedEmails();
 }, { immediate: true });
 
-async function loadBusinessMembers(){
-    if(!currentBusinessId.value)
-        return;
+async function loadRoles(){
+    try{
+        const { roles: loadedRoles } = await getRoles();
+        roles.value = loadedRoles;
 
+    } catch(e){
+        console.warn(e);
+    }
+}
+
+async function loadBusinessMembers(){
     loadingMember.value = true;
     
     try{
         const { businessMembers: members } = await getBusinessMembers(currentBusinessId.value);
         businessMembers.value = members;
+        businessMembersDisplayed.value = [...members];
 
         errorMember.value = null;
     } catch(e){
@@ -51,8 +67,38 @@ async function loadBusinessMembers(){
     }
 }
 
+function cancelBusinessMembers(){
+    businessMembersDisplayed.value = [...businessMembers.value];
+    isBusinessMembersEditing.value = false;
+}
+
+async function saveBusinessMember(){
+    loadingMember.value = true;
+
+    try{
+        const members = businessMembersDisplayed.value
+            .filter((mem) => mem.edited)
+            .map((mem) => {
+                return {
+                    _id: mem._id,
+                    businessId: mem.businessId,
+                    role: mem.role
+                };
+            });
+
+        await updateBusinessMembers(currentBusinessId.value, { members, deletedMembers: [] });
+
+        errorMember.value = null;
+    } catch(error){
+        errorMember.value = error.message;
+    } finally{
+        loadingMember.value = false;
+        isBusinessMembersEditing.value = false;
+    }
+}
+
 async function loadVerifiedEmails(){
-    if(!currentBusinessId.value || !canInviteMembers.value)
+    if(!canInviteMembers.value)
         return;
 
     loadingEmail.value = true;
@@ -136,19 +182,47 @@ function cancelVerifiedEmails(){
             <!-- Members -->
             <div class="business__members">
                 <div class="business__members-header">
-                    <h4>Members</h4>
-                    <div class="business__members-header-options">
-                        <button>Sort</button>
-                        <button>Filter</button>
-                        <button v-if="canEditMembers">Edit Roles</button>
+                    <h3>Members</h3>
+                    <div class="business__members-header-options" v-if="canEditMembers">
+                        <button 
+                            v-if="!isBusinessMembersEditing"
+                            @click="isBusinessMembersEditing = !isBusinessMembersEditing"
+                        >
+                            Edit Roles
+                        </button>
+
+                        <template v-else>
+                            <button @click="cancelBusinessMembers">Cancel</button>
+                            <LoadingButton
+                                @click="saveBusinessMember"
+                                class="btn-primary"
+                                :loading="loadingMember"
+                            >
+                                Save
+                            </LoadingButton>
+                        </template>
                     </div>
                 </div>
                 <ol class="business__members-list">
                     <LoadingOverlay :loading="loadingMember" />
                     <li
-                        v-for="member in businessMembers"
+                        v-for="member in businessMembersDisplayed"
                         :key="member._id"
-                    >{{ member.firstName }} {{ member.lastName }}</li>
+                    >
+                        <h4>{{ member.firstName }} {{ member.lastName }}</h4>
+
+                        <!-- Role -->
+                        <span v-if="!isBusinessMembersEditing">{{ member.role }}</span>
+                        <select v-else v-model="member.role" @change="member.edited = true">
+                            <option 
+                                v-for="role in roles" 
+                                :key="role"
+                                :value="role"
+                            >
+                                {{ role }}
+                            </option>
+                        </select>
+                    </li>
                 </ol>
             </div>
 
@@ -156,7 +230,7 @@ function cancelVerifiedEmails(){
             <div class="business__verified-emails" v-if="canInviteMembers">
                 <!-- Verified Emails header-->
                 <div class="business__verified-emails-header">
-                    <h4>Verified Email Invitations</h4>
+                    <h3>Verified Email Invitations</h3>
 
                     <!-- Verified Email Header btns -->
                     <button
@@ -171,7 +245,7 @@ function cancelVerifiedEmails(){
                         </button>
                         <LoadingButton 
                             class="btn-primary" 
-                            :loading="loading"
+                            :loading="loadingEmail"
                             @click="saveVerifiedEmails"
                         >
                             Save
@@ -264,13 +338,18 @@ main{
     gap: var(--space-3);
 }
 
-.business__verified-emails-list{
+.business__verified-emails-list,
+.business__members-list{
     margin: 0;
 }
 
-.business__verified-emails-list li{
+:is(.business__verified-emails-list, .business__members-list) li{
     margin: var(--space-2) 0;
     width: 100%;
+}
+
+.business__members-list li{
+    padding: var(--space-2);
 }
 
 .business__verified-emails-list li input{
