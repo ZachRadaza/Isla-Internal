@@ -5,8 +5,10 @@ import InputLabel from '../global/InputLabel.vue';
 import LoadingButton from '../global/LoadingButton.vue';
 import { insertProperty } from '../../services/properties.js';
 import useBusinessMember from '../../composables/useBusinessMember.js';
+import useProperties from '../../composables/useProperties.js';
 
 const { currentBusinessId } = useBusinessMember();
+const { properties } = useProperties();
 
 const dialog = ref(null);
 const name = ref('');
@@ -26,6 +28,7 @@ async function addProperty(){
     try{
         const { property } = await insertProperty(currentBusinessId.value, { name: name.value, address: address.value });
         
+        properties.value.push(property);
         //redirect with property._id
         console.log(property);
         dialog.value?.closeDialog();

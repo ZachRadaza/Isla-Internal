@@ -112,10 +112,7 @@ async function removeProperty(req, res, next){
             deleteProperty(propertyId),
             deleteAllPropertyRooms(propertyId)
         ]);
-
-        res.status(204).json({
-            message: 'deleted property and rooms'
-        });
+        res.status(204).json({});
     } catch(error){
         next(error);
     }

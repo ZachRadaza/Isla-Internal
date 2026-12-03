@@ -1,12 +1,17 @@
 <script setup>
 
-defineProps({
+const { property } = defineProps({
     property: {
         type: Object,
         required: true
     }
 });
 
+const emits = defineEmits(['deleteProperty']);
+
+function deleteProperty(){
+    emits('deleteProperty', property);
+}
 
 </script>
 <template>
@@ -19,7 +24,7 @@ defineProps({
 
             <div class="property-comp__header-btns">
                 <button>Edit</button>
-                <button>Delete</button>
+                <button @click="deleteProperty">Delete</button>
             </div>
         </div>
 

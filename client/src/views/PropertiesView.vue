@@ -2,57 +2,49 @@
 import { ref, watch } from 'vue';
 import PropertyComponent from '../components/properties/PropertyComponent.vue';
 import AddPropertyDialog from '../components/properties/AddPropertyDialog.vue';
-import { getProperties } from '../services/properties.js';
 import useBusinessMember from '../composables/useBusinessMember.js';
 import useUser from '../composables/useUser.js';
+import useProperties from '../composables/useProperties.js';
+import LoadingOverlay from '../components/global/LoadingOverlay.vue';
+import DeletePropertyDialog from '../components/properties/DeletePropertyDialog.vue';
 
 const { currentBusinessId } = useBusinessMember();
 const { userInitialized } = useUser();
+const { properties, loading, loadProperties } = useProperties();
 
 const addPropertyDialog = ref(null);
-const properties = ref([]);
-
-const loading = ref(false);
-const error = ref(null);
-
-async function loadProperties(){
-    loading.value = true;
-    
-    try{
-        const { properties: propertiesLoaded } = await getProperties(currentBusinessId.value);
-        properties.value = propertiesLoaded
-        error.value = null;
-    } catch(e){
-        error.value = e.message;
-    } finally{
-        loading.value = false;
-    }
-}
-
+const deletePropertyDialog = ref(null);
 
 watch(userInitialized, () => {
     if(!currentBusinessId.value)
         return;
 
-    loadProperties();
+    loadProperties(currentBusinessId.value);
 }, { immediate: true });
+
+function deleteProperty(property){
+    deletePropertyDialog.value?.openDialog(property);
+}
 
 </script>
 <template>
 <main>
     <h2>Properties</h2>
 
+    <LoadingOverlay :loading />
     <div class="properties__properties" v-if="properties.length > 0">
         <PropertyComponent 
             v-for="property in properties" 
             :key="property._id"
             :property
+            @delete-property="deleteProperty"
         />
     </div>
 
     <button class="btn-primary" @click="addPropertyDialog.openDialog()">Add Property</button>
 
     <AddPropertyDialog ref="addPropertyDialog"/>
+    <DeletePropertyDialog ref="deletePropertyDialog"/>
 </main>
 </template>
 <style scoped>

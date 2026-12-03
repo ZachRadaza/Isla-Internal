@@ -58,7 +58,7 @@ dialog{
     flex-direction: column;
     gap: var(--space-5);
     min-width: 400px;
-    min-height: 200px;
+    min-height: 100px;
     background: var(--color-white);
 
     transition: transform 400ms ease, opacity 100ms ease;

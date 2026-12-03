@@ -9,3 +9,7 @@ export async function getProperties(businessId){
 export async function insertProperty(businessId, property){
     return httpRequest.post(`${PROPERTY_ENDPOINT}/`, { ...property, businessId, rooms: [] });
 }
+
+export async function removeProperty(businessId, propertyId){
+    return httpRequest.delete(`${PROPERTY_ENDPOINT}/${propertyId}`, { businessId });
+}
