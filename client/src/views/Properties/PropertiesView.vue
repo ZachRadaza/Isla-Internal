@@ -1,12 +1,12 @@
 <script setup>
 import { ref, watch } from 'vue';
-import PropertyComponent from '../components/properties/PropertyComponent.vue';
-import AddPropertyDialog from '../components/properties/AddPropertyDialog.vue';
-import useBusinessMember from '../composables/useBusinessMember.js';
-import useUser from '../composables/useUser.js';
-import useProperties from '../composables/useProperties.js';
-import LoadingOverlay from '../components/global/LoadingOverlay.vue';
-import DeletePropertyDialog from '../components/properties/DeletePropertyDialog.vue';
+import PropertyComponent from '../../components/properties/PropertyComponent.vue';
+import AddPropertyDialog from '../../components/properties/AddPropertyDialog.vue';
+import useBusinessMember from '../../composables/useBusinessMember.js';
+import useUser from '../../composables/useUser.js';
+import useProperties from '../../composables/useProperties.js';
+import LoadingOverlay from '../../components/global/LoadingOverlay.vue';
+import DeletePropertyDialog from '../../components/properties/DeletePropertyDialog.vue';
 
 const { currentBusinessId } = useBusinessMember();
 const { userInitialized } = useUser();
@@ -16,7 +16,7 @@ const addPropertyDialog = ref(null);
 const deletePropertyDialog = ref(null);
 
 watch(userInitialized, () => {
-    if(!currentBusinessId.value)
+    if(!currentBusinessId.value || properties.value.length > 0)
         return;
 
     loadProperties(currentBusinessId.value);

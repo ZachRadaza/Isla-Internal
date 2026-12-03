@@ -3,7 +3,7 @@ import { getProperties } from "../services/properties";
 
 const properties = ref([]);
 
-const loading = ref(true);
+const loading = ref(false);
 const error = ref(null);
 
 async function loadProperties(businessId){

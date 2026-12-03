@@ -3,12 +3,13 @@ import HomeView from "../views/HomeView.vue";
 import StylesView from "../views/StylesView.vue";
 import WalkthroughView from "../views/WalkthroughView.vue";
 import ToDoView from "../views/ToDoView.vue";
-import AccountView from "../views/AccountView.vue";
-import AccountLoginView from "../views/AccountLoginView.vue";
-import AccountRegisterView from "../views/AccountRegisterView.vue";
+import AccountView from "../views/Account/AccountView.vue";
+import AccountLoginView from "../views/Account/AccountLoginView.vue";
+import AccountRegisterView from "../views/Account/AccountRegisterView.vue";
 import useUser from "../composables/useUser.js";
 import BusinessView from "../views/BusinessView.vue";
-import PropertiesView from "../views/PropertiesView.vue";
+import PropertiesView from "../views/Properties/PropertiesView.vue";
+import PropertyContentView from "../views/Properties/PropertyContentView.vue";
 
 const router = createRouter({
     history: createWebHistory(),
@@ -25,7 +26,10 @@ const router = createRouter({
 
         // business views
         { path: '/business', component: BusinessView},
+
+        // properties view
         { path: '/properties', component: PropertiesView},
+        { path: '/properties/content/', component: PropertyContentView},
 
         //hidden or to delete
         { path: '/styles', component: StylesView}

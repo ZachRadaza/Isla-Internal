@@ -1,8 +1,8 @@
 <script setup>
 import { ref } from 'vue';
-import InputLabel from '../components/global/InputLabel.vue';
-import useUser from '../composables/useUser.js';
-import LoadingButton from '../components/global/LoadingButton.vue';
+import InputLabel from '../../components/global/InputLabel.vue';
+import useUser from '../../composables/useUser.js';
+import LoadingButton from '../../components/global/LoadingButton.vue';
 
 const { login, loading, error } = useUser();
 
