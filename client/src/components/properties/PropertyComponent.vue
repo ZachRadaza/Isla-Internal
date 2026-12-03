@@ -23,14 +23,23 @@ function deleteProperty(){
             </div>
 
             <div class="property-comp__header-btns">
-                <button>Edit</button>
+                <RouterLink 
+                    class="btn" 
+                    :to="`/properties/edit/${property?._id}`"    
+                >
+                    Edit
+                </RouterLink>
                 <button @click="deleteProperty">Delete</button>
             </div>
         </div>
 
         <div class="property-comp__actions">
-            <button class="btn-primary">View</button>
-            <button class="btn-primary">Current State</button>
+            <RouterLink 
+                class="btn btn-primary"
+                :to="`/properties/content/${property?._id}`"    
+            >
+                View
+            </RouterLink>
             <button class="btn-primary">Past Walkthroughs</button>
         </div>
     </div>

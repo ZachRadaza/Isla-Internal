@@ -10,6 +10,7 @@ import useUser from "../composables/useUser.js";
 import BusinessView from "../views/BusinessView.vue";
 import PropertiesView from "../views/Properties/PropertiesView.vue";
 import PropertyContentView from "../views/Properties/PropertyContentView.vue";
+import PropertyEditView from "../views/Properties/PropertyEditView.vue";
 
 const router = createRouter({
     history: createWebHistory(),
@@ -28,8 +29,9 @@ const router = createRouter({
         { path: '/business', component: BusinessView},
 
         // properties view
-        { path: '/properties', component: PropertiesView},
-        { path: '/properties/content/', component: PropertyContentView},
+        { path: '/properties', component: PropertiesView },
+        { path: '/properties/content/:propertyId', component: PropertyContentView },
+        { path: '/properties/edit/:propertyId', component: PropertyEditView },
 
         //hidden or to delete
         { path: '/styles', component: StylesView}
