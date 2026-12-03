@@ -8,6 +8,7 @@ import AccountLoginView from "../views/AccountLoginView.vue";
 import AccountRegisterView from "../views/AccountRegisterView.vue";
 import useUser from "../composables/useUser.js";
 import BusinessView from "../views/BusinessView.vue";
+import PropertiesView from "../views/PropertiesView.vue";
 
 const router = createRouter({
     history: createWebHistory(),
@@ -24,6 +25,7 @@ const router = createRouter({
 
         // business views
         { path: '/business', component: BusinessView},
+        { path: '/properties', component: PropertiesView},
 
         //hidden or to delete
         { path: '/styles', component: StylesView}

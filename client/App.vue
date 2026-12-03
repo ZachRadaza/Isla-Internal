@@ -110,6 +110,10 @@ h6{ font-size: var(--font-size-xs) }
     color: var(--color-green);
 }
 
+.sub-text{
+    color: var(--color-grey-dark);
+}
+
 /* tags */
 .tag-green,
 .tag-red,

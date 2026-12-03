@@ -1,0 +1,82 @@
+<script setup>
+
+/*
+defineProps({
+    property: {
+        type: Object,
+        required: true
+    }
+});
+*/
+
+</script>
+<template>
+    <div class="property-comp">
+        <div class="property-comp__header">
+            <div class="property-comp__header-info">
+                <h4 class="property-comp__name">Name</h4>
+                <p class="sub-text">Address</p>
+            </div>
+
+            <div class="property-comp__header-btns">
+                <button>Edit</button>
+                <button>Delete</button>
+            </div>
+        </div>
+
+        <div class="property-comp__actions">
+            <button class="btn-primary">View</button>
+            <button class="btn-primary">Current State</button>
+            <button class="btn-primary">Past Walkthroughs</button>
+        </div>
+    </div>
+</template>
+<style scoped>
+
+.property-comp{
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-4);
+    border: var(--border-wd-lg) solid var(--color-black);
+    border-radius: var(--border-rd-md);
+    gap: var(--space-6);
+    width: clamp(200px, 30vw, 600px);
+    background: var(--color-white);
+    transition: border 100ms ease;
+}
+
+.property-comp:hover{
+    border-color: var(--color-blue);
+}
+
+.property-comp__header{
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.property-comp__header-info{
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    align-items: flex-start;
+}
+
+.property-comp:hover .property-comp__name{
+    color: var(--color-blue);
+}
+
+.property-comp__header-btns{
+    display: flex;
+    flex-direction: row;
+    gap: var(--space-2);
+}
+
+.property-comp__actions{
+    display: flex;
+    flex-direction: row;
+    gap: var(--space-2);
+}
+
+</style>
