@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue';
+import CloseIcon from '../icons/CloseIcon.vue';
 
 defineProps({
     title:{
@@ -30,8 +31,9 @@ defineExpose({
             @click="closeDialog" 
             id="dialog__close" 
             type="button"
+            class="btn-icon"
         >
-            Close
+            <CloseIcon />
         </button>
 
         <h3 v-if="title">{{ title }}</h3>
@@ -71,8 +73,8 @@ dialog{
 
 #dialog__close{
     position: absolute;
-    top: var(--space-5);
-    right: var(--space-5);
+    top: var(--space-4);
+    right: var(--space-4);
 }
 
 </style>

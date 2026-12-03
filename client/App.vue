@@ -209,6 +209,23 @@ button, .btn{
     opacity: 0.7;
 }
 
+.btn-icon{
+    border: none;
+    background: transparent;
+    padding: var(--space-2);
+}
+.btn-icon:is(:hover, :focus-visible){
+    background: transparent;
+    color: var(--color-blue);
+    fill: var(--color-blue);
+    stroke: var(--color-blue);
+}
+
+.btn-icon .icon{
+    width: var(--space-5);
+    height: var(--space-5);
+}
+
 /* input and textarea */
 input, textarea, .input{
     all: unset;
