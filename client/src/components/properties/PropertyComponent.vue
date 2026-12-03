@@ -1,21 +1,20 @@
 <script setup>
 
-/*
 defineProps({
     property: {
         type: Object,
         required: true
     }
 });
-*/
+
 
 </script>
 <template>
     <div class="property-comp">
         <div class="property-comp__header">
             <div class="property-comp__header-info">
-                <h4 class="property-comp__name">Name</h4>
-                <p class="sub-text">Address</p>
+                <h4 class="property-comp__name">{{ property?.name }}</h4>
+                <p class="sub-text">{{ property?.address }}</p>
             </div>
 
             <div class="property-comp__header-btns">
@@ -40,7 +39,6 @@ defineProps({
     border: var(--border-wd-lg) solid var(--color-black);
     border-radius: var(--border-rd-md);
     gap: var(--space-6);
-    width: clamp(200px, 30vw, 600px);
     background: var(--color-white);
     transition: border 100ms ease;
 }

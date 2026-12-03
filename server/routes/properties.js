@@ -22,7 +22,7 @@ const requirePropertyId = (req, res, next) => {
 const extractPropertyFields = (req, res, next) => {
     const { businessId, name, address, rooms } = req.body;
 
-    if(!isValidString(businessId) || !isValidString(name) || !isValidString(address) || !rooms)
+    if(!isValidString(businessId) || !isValidString(name))
         return res.status(404).json({
             message: 'lacking property fields'
         });
@@ -69,13 +69,15 @@ async function listProperty(req, res, next){
 }
 
 async function createProperty(req, res, next){
-    const { _id } = await insertProperty(req.property);
+    const { insertedId: _id } = await insertProperty(req.property);
     const addedProperty = { _id, ...req.property };
+    let rooms = [];
 
-    const { insertedIds } = await insertRooms(req.rooms, _id);
+    if(req.rooms?.length > 0){
+        const { insertedIds } = await insertRooms(req.rooms, _id);
 
-    const rooms = Object.values(insertedIds).map((id, i) => ({ ...req.rooms[i], _id: id }));
-    
+        rooms = Object.values(insertedIds).map((id, i) => ({ ...req.rooms[i], _id: id }));
+    }
     const retProperty = { rooms, ...addedProperty };
 
     res.status(200).json({
