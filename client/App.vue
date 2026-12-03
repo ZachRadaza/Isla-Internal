@@ -85,6 +85,10 @@ body, p{
     margin: 0;
 }
 
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
 h1, h2, h3, h4, h5, h6{
     font-family: var(--font-heading);
     line-height: 1.2;

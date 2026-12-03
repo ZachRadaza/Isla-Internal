@@ -41,10 +41,6 @@ defineExpose({
 </template>
 <style scoped>
 
-body:has(dialog[open]) {
-  overflow: hidden;
-}
-
 dialog[open]{
     opacity: 1;
     transform: translateY(0);

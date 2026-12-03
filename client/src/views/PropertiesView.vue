@@ -1,19 +1,9 @@
 <script setup>
 import { ref } from 'vue';
-import Dialog from '../components/global/Dialog.vue';
 import PropertyComponent from '../components/properties/PropertyComponent.vue';
-import InputLabel from '../components/global/InputLabel.vue';
+import AddPropertyDialog from '../components/properties/AddPropertyDialog.vue';
 
 const addPropertyDialog = ref(null);
-
-
-function openAddPropertyDialog(){
-    addPropertyDialog.value.openDialog();
-}
-
-async function addProperty(){
-
-}
 
 </script>
 <template>
@@ -24,16 +14,9 @@ async function addProperty(){
         <PropertyComponent />
     </div>
 
-    <button class="btn-primary" @click="openAddPropertyDialog">Add Property</button>
+    <button class="btn-primary" @click="addPropertyDialog.openDialog()">Add Property</button>
 
-    <Dialog ref="addPropertyDialog" title="Add Property">
-        <form @submit.prevent="addProperty" class="add-property__form">
-            <InputLabel label="Name"/>
-            <InputLabel label="Address (Optional)" />
-
-            <button type="submit" class="btn-primary">Add</button>
-        </form>
-    </Dialog>
+    <AddPropertyDialog ref="addPropertyDialog"/>
 </main>
 </template>
 <style scoped>
@@ -48,12 +31,6 @@ main{
 .properties__properties{
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-4);
-}
-
-.add-property__form{
-    display: flex;
-    flex-direction: column;
     gap: var(--space-4);
 }
 
