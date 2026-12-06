@@ -1,9 +1,11 @@
 <script setup>
+import ExistingProperty from '../../components/properties/ExistingProperty.vue';
+
 </script>
 <template>
-<main>
-    edit
-</main>
+<ExistingProperty>
+    
+</ExistingProperty>
 </template>
 <style scoped>
 </style>

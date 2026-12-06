@@ -1,5 +1,6 @@
 import { readonly, ref } from "vue";
 import { getProperties } from "../services/properties";
+import router from "../router";
 
 const properties = ref([]);
 
@@ -20,9 +21,22 @@ async function loadProperties(businessId){
     }
 }
 
+async function verifyPropertyId(businessId){
+    if(properties.value.length === 0)
+        await loadProperties(businessId);
+
+    const { propertyId } = router.currentRoute.value.params;
+
+    const validPropertyId = !!properties.value.find((property) => property._id === propertyId);
+
+    return validPropertyId;
+}
+
+
 export default () => ({
     properties,
     loading: readonly(loading),
     error: readonly(error),
-    loadProperties
+    loadProperties,
+    verifyPropertyId
 });
