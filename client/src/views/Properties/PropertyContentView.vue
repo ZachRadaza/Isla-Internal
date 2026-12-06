@@ -5,7 +5,7 @@ import ExistingProperty from '../../components/properties/ExistingProperty.vue';
 </script>
 <template>
     <ExistingProperty>
-        
+        wo
 
 
     </ExistingProperty>

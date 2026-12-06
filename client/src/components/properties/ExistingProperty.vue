@@ -4,8 +4,9 @@ import useProperties from '../../composables/useProperties.js';
 import useBusinessMember from '../../composables/useBusinessMember.js';
 import useUser from '../../composables/useUser.js';
 import LoadingOverlay from '../global/LoadingOverlay.vue';
+import router from '../../router';
 
-const { verifyPropertyId } = useProperties();
+const { loadProperties, properties } = useProperties();
 const { currentBusinessId } = useBusinessMember();
 const { userInitialized } = useUser();
 
@@ -19,9 +20,20 @@ watch(userInitialized, async () => {
         return;
     }
 
-    loading.value = true;
+    await verifyPropertyId(currentBusinessId.value);
+}, { immediate: true });
+
+async function verifyPropertyId(businessId){
+    loading.value = false;
+
     try{
-        propertyExists.value = await verifyPropertyId(currentBusinessId.value);
+        if(properties.value.length === 0)
+            await loadProperties(businessId);
+
+        const { propertyId } = router.currentRoute.value.params;
+
+        const validPropertyId = !!properties.value.find((property) => property._id === propertyId);
+        propertyExists.value = validPropertyId;
 
         error.value = null;
     } catch(e){
@@ -29,7 +41,7 @@ watch(userInitialized, async () => {
     } finally{
         loading.value = false;
     }
-}, { immediate: true });
+}
 
 </script>
 <template>
