@@ -6,7 +6,7 @@ import useUser from '../../composables/useUser.js';
 import LoadingOverlay from '../global/LoadingOverlay.vue';
 import router from '../../router';
 
-const { loadProperties, properties } = useProperties();
+const { loadProperties, properties, loadProperty } = useProperties();
 const { currentBusinessId } = useBusinessMember();
 const { runOnUserLoad } = useUser();
 
@@ -20,22 +20,25 @@ runOnUserLoad(async () => {
         return;
     }
 
-    await verifyPropertyId(currentBusinessId.value);
+    const { propertyId } = router.currentRoute.value.params;
+
+    await verifyPropertyId(currentBusinessId.value, propertyId);
+
+    if(propertyExists)
+        await loadProperty(currentBusinessId.value, propertyId);
 });
 
-async function verifyPropertyId(businessId){
+async function verifyPropertyId(businessId, propertyId){
     loading.value = false;
 
     try{
         if(properties.value.length === 0)
             await loadProperties(businessId);
 
-        const { propertyId } = router.currentRoute.value.params;
-
         const validPropertyId = !!properties.value.find((property) => property._id === propertyId);
         propertyExists.value = validPropertyId;
 
-        error.value = null;
+        error.value = 'Property ID is invalid';
     } catch(e){
         error.value = e.message;
     } finally{
@@ -49,7 +52,7 @@ async function verifyPropertyId(businessId){
         <LoadingOverlay :loading/>
 
         <div v-if="!loading && !propertyExists">
-            <h4 class="error existing-property__error">Property ID is invalid</h4>
+            <h4 class="error existing-property__error">{{ error }}</h4>
         </div>
 
         <div v-else>

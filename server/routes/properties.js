@@ -59,6 +59,7 @@ async function listProperty(req, res, next){
         const { propertyId } = req.params;
 
         const property = await getProperty(propertyId);
+        //get rooms too
 
         return res.status(200).json({
             property
@@ -120,7 +121,7 @@ async function removeProperty(req, res, next){
 
 propertiesRouter.get('/business/:businessId', requireAuth, requireBusinessId, canViewProperty, listBusinessProperties);
 propertiesRouter.post('/', requireAuth, requireBusinessId, caninsertProperty, extractPropertyFields, isDuplicateHandler(createProperty));
-propertiesRouter.get('/:propertyId', requireAuth, requireBusinessId, canViewProperty, requirePropertyId, listProperty);
+propertiesRouter.get('/:businessId/:propertyId', requireAuth, requireBusinessId, canViewProperty, requirePropertyId, listProperty);
 propertiesRouter.put('/:propertyId', requireAuth, requireBusinessId, canEditProperty, requirePropertyId, isDuplicateHandler(editProperty));
 propertiesRouter.delete('/:propertyId', requireAuth, requireBusinessId, canDeleteProperty, requirePropertyId, removeProperty);
 
