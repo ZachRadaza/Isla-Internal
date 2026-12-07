@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { ref } from 'vue';
 import PropertyComponent from '../../components/properties/PropertyComponent.vue';
 import AddPropertyDialog from '../../components/properties/AddPropertyDialog.vue';
 import useBusinessMember from '../../composables/useBusinessMember.js';
@@ -9,18 +9,18 @@ import LoadingOverlay from '../../components/global/LoadingOverlay.vue';
 import DeletePropertyDialog from '../../components/properties/DeletePropertyDialog.vue';
 
 const { currentBusinessId } = useBusinessMember();
-const { userInitialized } = useUser();
+const { runOnUserLoad } = useUser();
 const { properties, loading, loadProperties } = useProperties();
 
 const addPropertyDialog = ref(null);
 const deletePropertyDialog = ref(null);
 
-watch(userInitialized, () => {
+runOnUserLoad(() => {
     if(!currentBusinessId.value || properties.value.length > 0)
         return;
 
     loadProperties(currentBusinessId.value);
-}, { immediate: true });
+});
 
 function deleteProperty(property){
     deletePropertyDialog.value?.openDialog(property);

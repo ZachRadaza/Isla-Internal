@@ -1,4 +1,4 @@
-import { computed, readonly, ref } from "vue";
+import { computed, readonly, ref, watch } from "vue";
 import { getCurrentUser, loginUser, logoutUser, registerUser } from "../services/user";
 
 const loading = ref(false);
@@ -79,6 +79,12 @@ async function logout(){
     }
 }
 
+async function runOnUserLoad(func){
+    watch(userInitialized, func, {
+        immediate: true
+    });
+}
+
 export default () => {
     return {
         user: readonly(user),
@@ -90,6 +96,7 @@ export default () => {
         login,
         getLoggedInUser,
         logout,
-        register
+        register,
+        runOnUserLoad
     };
 }

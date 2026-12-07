@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { ref } from 'vue';
 import useProperties from '../../composables/useProperties.js';
 import useBusinessMember from '../../composables/useBusinessMember.js';
 import useUser from '../../composables/useUser.js';
@@ -8,20 +8,20 @@ import router from '../../router';
 
 const { loadProperties, properties } = useProperties();
 const { currentBusinessId } = useBusinessMember();
-const { userInitialized } = useUser();
+const { runOnUserLoad } = useUser();
 
 const loading = ref(false);
 const error = ref(null);
 const propertyExists = ref(false);
 
-watch(userInitialized, async () => {
+runOnUserLoad(async () => {
     if(!currentBusinessId.value){
         error.value = 'Not currently in a business';
         return;
     }
 
     await verifyPropertyId(currentBusinessId.value);
-}, { immediate: true });
+});
 
 async function verifyPropertyId(businessId){
     loading.value = false;
