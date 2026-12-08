@@ -55,7 +55,7 @@ async function verifyPropertyId(businessId, propertyId){
             <h4 class="error existing-property__error">{{ error }}</h4>
         </div>
 
-        <div v-else>
+        <div class="existing-property__content" v-else>
             <slot />
         </div>
     </main>

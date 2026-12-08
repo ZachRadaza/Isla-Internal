@@ -118,6 +118,10 @@ h6{ font-size: var(--font-size-xs) }
     color: var(--color-grey-dark);
 }
 
+.hidden{ 
+    opacity: 0;
+}
+
 /* tags */
 .tag-green,
 .tag-red,
