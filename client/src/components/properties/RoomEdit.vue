@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import DropdownButton from '../global/DropdownButton.vue';
+import ListMoverButtons from './ListMoverButtons.vue';
 
 const { room } = defineProps({
     room: {
@@ -24,7 +25,8 @@ function addEmptyItem(){
 function createItem(itemId){
     const item = {
         _id: crypto.randomUUID(),
-        content: ''
+        content: '',
+        newItem: true
     };
 
     if(itemId === -1 || !itemId)
@@ -33,30 +35,6 @@ function createItem(itemId){
         const { index } = findItemIndex(itemId);
         room.checklist.splice(index + 1, 0, item);
     }
-}
-
-async function itemUp(itemId){
-    let { index, item } = findItemIndex(itemId);
-
-    if(index < 0)
-        return;
-
-    itemDelete(itemId);
-    room.checklist.splice(index - 1, 0, item);
-}
-
-function itemDown(itemId){
-    let { index, item } = findItemIndex(itemId);
-
-    if(index >= room.checklist.length)
-        return;
-
-    itemDelete(itemId);
-    room.checklist.splice(index + 1, 0, item);
-}
-
-function itemDelete(itemId){
-    room.checklist = room.checklist.filter((item) => item._id !== itemId);
 }
 
 function findItemIndex(itemId){
@@ -117,26 +95,12 @@ function findItemIndex(itemId){
                                 class="room-edit-checklist-item-content"
                             />
                             
-                            <button 
-                                v-if="index !== 0" 
-                                @click="itemUp(item?._id)"
-                                type="button"
-                            >
-                                up
-                            </button>
-                            <button 
-                                v-if="index !== room.checklist.length - 1" 
-                                @click="itemDown(item?._id)"
-                                type="button"    
-                            >
-                                down
-                            </button>
-                            <button 
-                                @click="itemDelete(item._id)"
-                                type="button"
-                            >
-                                delete
-                            </button>
+                            <ListMoverButtons 
+                                :index
+                                :item="item"
+                                :list="room.checklist"
+                                @list-updated="(list) => room.checklist = list"
+                            />
                         </div>
                     </li>
                 </TransitionGroup>
@@ -228,13 +192,6 @@ function findItemIndex(itemId){
 
 .room-edit__add-btn{
     margin: var(--space-3);
-}
-
-.room-edit__checklist-item-btns{
-    display: flex;
-    flex-direction: row;
-    gap: var(--space-2);
-    float: right;
 }
 
 /* Transition */

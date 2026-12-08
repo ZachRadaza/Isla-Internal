@@ -5,6 +5,7 @@ import ExistingProperty from '../../components/properties/ExistingProperty.vue';
 import RoomEdit from '../../components/properties/RoomEdit.vue';
 import useBusinessMember from '../../composables/useBusinessMember.js';
 import useProperties from '../../composables/useProperties.js';
+import ListMoverButtons from '../../components/properties/ListMoverButtons.vue';
 
 const ROOM_TABS = Object.freeze({
     'CONTENT': 'content',
@@ -37,9 +38,11 @@ function updateProperty(){
 
 function createRoom(){
     const room = {
+        _id: crypto.randomUUID(),
         propertyId: currentBusinessId.value,
         name: '',
-        checklist: []
+        checklist: [],
+        newItem: true
     };
 
     rooms.value.push(room);
@@ -114,21 +117,16 @@ function createRoom(){
                 v-if="roomTab === ROOM_TABS.ORDER"
                 class="property-edit__room-order"    
             >
-                <li v-for="room in rooms">
+                <li v-for="(room, index) in rooms" :key="room?._id">
                     <div class="property-edit__room-order-item">
                         <h4>{{ room.name }}</h4>
 
-                        <div class="property-edit__room-order-btns">
-                            <button>
-                                up
-                            </button>
-                            <button>
-                                down
-                            </button>
-                            <button>
-                                delete
-                            </button>
-                        </div>
+                        <ListMoverButtons 
+                            :list="rooms"
+                            :index
+                            :item="room"
+                            @list-updated="(list) => rooms = list"
+                        />
                     </div>
                 </li>
             </ol>
@@ -210,12 +208,6 @@ function createRoom(){
     justify-content: space-between;
     align-items: center;
     margin: var(--space-3) 0;
-}
-
-.property-edit__room-order-btns{
-    display: flex;
-    flex-direction: row;
-    gap: var(--space-3);
 }
 
 </style>
