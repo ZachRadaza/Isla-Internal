@@ -20,6 +20,7 @@ const { currentProperty, loadProperty } = useProperties();
 const name = ref('');
 const address = ref('');
 const rooms = ref([]);
+const roomsDeleted = ref([]);
 const roomTab = ref(ROOM_TABS.CONTENT);
 
 const loading = ref(false);
@@ -46,6 +47,11 @@ function createRoom(){
     };
 
     rooms.value.push(room);
+}
+
+function addToDeletedRooms(room){
+    if(!room?.newRoom) 
+        roomsDeleted.value.push(room._id);
 }
 
 async function saveProperty(){
@@ -85,7 +91,8 @@ async function saveProperty(){
         const property = {
             name: name.value,
             address: address.value,
-            rooms: roomsToSave
+            rooms: roomsToSave,
+            roomsDeleted: toRaw(roomsDeleted.value)
         };
 
         await updateProperty(currentBusinessId.value, currentProperty.value?._id, property);
@@ -180,6 +187,7 @@ async function saveProperty(){
                             :index
                             :item="room"
                             @list-updated="(list) => rooms = toRaw(list)"
+                            @deleted-item="addToDeletedRooms"
                         />
                     </div>
                 </li>

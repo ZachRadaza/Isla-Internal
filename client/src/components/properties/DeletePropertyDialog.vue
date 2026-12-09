@@ -34,7 +34,6 @@ async function deleteProperty(){
         closeDialog();
     } catch(e){
         error.value = e.message;
-        console.log(e);
     } finally{
         loading.value = false;
     }

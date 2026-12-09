@@ -2,7 +2,7 @@ import { Router } from "express";
 import { requireBusinessId } from "./business.js";
 import { isDuplicateHandler, isValidString } from "../services/utils.js";
 import { insertProperty, deleteProperty, getBusinessProperties, getProperty, updateProperty } from "../services/properties.js";
-import { insertRooms, deleteAllPropertyRooms, updateRooms, getPropertyRooms } from "../services/rooms.js";
+import { insertRooms, deleteAllPropertyRooms, updateRooms, getPropertyRooms, deleteRooms } from "../services/rooms.js";
 import { caninsertProperty, canDeleteProperty, canEditProperty, canViewProperty } from "../middleware/permissions.js";
 import { requireAuth } from "../middleware/auth.js";
 
@@ -95,11 +95,12 @@ async function createProperty(req, res, next){
 
 async function editProperty(req, res, next){
     const { propertyId } = req.params;
-    const { rooms, ...updates } = req.body;
+    const { rooms, roomsDeleted, ...updates } = req.body;
 
-    const [propertyUpdated, roomsUpdated] = await Promise.all([
+    const [propertyUpdated, roomsUpdated, roomsRemoved] = await Promise.all([
         updateProperty({ updates, propertyId }),
-        updateRooms({ rooms, propertyId })
+        updateRooms({ rooms, propertyId }),
+        deleteRooms(roomsDeleted)
     ]);
 
     res.status(201).json({

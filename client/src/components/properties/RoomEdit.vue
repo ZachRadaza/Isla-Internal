@@ -46,6 +46,13 @@ function findItemIndex(itemId){
     return { index: -1, item: null };
 }
 
+function addToRemovedChecklist(item){
+    room.checklistItemsDeleted ??= [];
+    
+    if(!item?.newItem)
+        room.checklistItemsDeleted.push(item._id);
+}
+
 </script>
 <template>
     <div class="room-edit">
@@ -103,6 +110,7 @@ function findItemIndex(itemId){
                                 :item="item"
                                 :list="room.checklist"
                                 @list-updated="(list) => room.checklist = list"
+                                @deleted-item="addToRemovedChecklist"
                             />
                         </div>
                     </li>

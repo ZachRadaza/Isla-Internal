@@ -2,7 +2,7 @@
 import { toRaw } from 'vue';
 
 
-const { list, index, item } = defineProps({
+const { list, deletedList, index, item } = defineProps({
     list: {
         type: Array,
         required: true
@@ -17,7 +17,7 @@ const { list, index, item } = defineProps({
     }
 });
 
-const emit = defineEmits(['list-updated']);
+const emit = defineEmits(['list-updated', 'deleted-item']);
 
 async function itemUp(itemId){
     if(index < 0)
@@ -40,6 +40,7 @@ function itemDown(itemId){
 function itemDelete(itemId){
     const updatedList = itemDeleteHelper(itemId);
     emit('list-updated', updatedList);
+    emit('deleted-item', toRaw(item));
 }
 
 function itemDeleteHelper(itemId){

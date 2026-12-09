@@ -1,6 +1,6 @@
 import { ObjectId } from "mongodb";
 import { getMongoDb } from "../db/mongo.js";
-import { deleteAllRoomItems, getRoomItems, updateRoomItems } from "./items.js";
+import { deleteAllRoomItems, deleteItems, getRoomItems, updateRoomItems } from "./items.js";
 
 const ROOM_COLLECTION = 'rooms';
 
@@ -86,9 +86,13 @@ export async function insertRooms(rooms, propertyId){
 }
 
 export async function updateRoom({ roomId, updates }){
-    await updateRoomItems({ roomId, items: updates?.checklist })
+    await Promise.all([
+        updateRoomItems({ roomId, items: updates?.checklist }),
+        deleteItems(updates?.checklistItemsDeleted ?? [])
+    ]);
     delete updates?.checklist;
     delete updates?.propertyId;
+    delete updates?.checklistItemsDeleted;
 
     return getMongoDb()
         .collection(ROOM_COLLECTION)
@@ -110,8 +114,11 @@ export async function updateRooms({ rooms, propertyId }) {
     }));
 
     await Promise.all(
-        roomsWithIds.map(({ _id, checklist }) =>
-            updateRoomItems({ roomId: _id, items: checklist ?? [] })
+        roomsWithIds.map(({ _id, checklist, checklistItemsDeleted }) => 
+            Promise.all([
+                updateRoomItems({ roomId: _id, items: checklist ?? [] }),
+                deleteItems(checklistItemsDeleted ?? [])
+            ])
         )
     );
 
@@ -147,7 +154,7 @@ export async function deleteRoom(roomId){
 }
 
 export async function deleteRooms(roomIds){
-    await Promise.all(roomIds.foreach(id => deleteAllRoomItems(id)));
+    await Promise.all(roomIds.map((id) => deleteAllRoomItems(id)));
 
     return getMongoDb()
         .collection(ROOM_COLLECTION)
@@ -160,7 +167,7 @@ export async function deleteRooms(roomIds){
 export async function deleteAllPropertyRooms(propertyId){
     const rooms = await getPropertyRooms(propertyId);
 
-    await Promise.all(rooms.foreach(room => deleteAllRoomItems(room._id)));
+    await Promise.all(rooms.map((room) => deleteAllRoomItems(room._id)));
 
     return getMongoDb()
         .collection(ROOM_COLLECTION)

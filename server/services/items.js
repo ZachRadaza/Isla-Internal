@@ -39,6 +39,9 @@ export async function updateRoomItems({ roomId, items }){
 }
 
 export async function deleteItems(itemIds){
+    if(itemIds?.length === 0)
+        return;
+
     return getMongoDb()
         .collection(ITEM_COLLECTION)
         .updateMany(
