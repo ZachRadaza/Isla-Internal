@@ -102,11 +102,6 @@ async function editProperty(req, res, next){
         updateRooms({ rooms, propertyId })
     ]);
 
-    if(propertyUpdated.modifiedCount === 0 || roomsUpdated.modifiedCount === 0)
-        return res.status(404).json({
-            message: 'nothing was updated'
-        });
-
     res.status(201).json({
         property: req.body
     });

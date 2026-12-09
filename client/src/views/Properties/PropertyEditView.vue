@@ -1,11 +1,13 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, toRaw, watch } from 'vue';
 import InputLabel from '../../components/global/InputLabel.vue';
 import ExistingProperty from '../../components/properties/ExistingProperty.vue';
 import RoomEdit from '../../components/properties/RoomEdit.vue';
 import useBusinessMember from '../../composables/useBusinessMember.js';
 import useProperties from '../../composables/useProperties.js';
 import ListMoverButtons from '../../components/properties/ListMoverButtons.vue';
+import LoadingButton from '../../components/global/LoadingButton.vue';
+import { updateProperty } from '../../services/properties.js';
 
 const ROOM_TABS = Object.freeze({
     'CONTENT': 'content',
@@ -13,13 +15,15 @@ const ROOM_TABS = Object.freeze({
 });
 
 const { currentBusinessId } = useBusinessMember();
-const { currentProperty } = useProperties();
+const { currentProperty, loadProperty } = useProperties();
 
 const name = ref('');
 const address = ref('');
 const rooms = ref([]);
-
 const roomTab = ref(ROOM_TABS.CONTENT);
+
+const loading = ref(false);
+const error = ref(false);
 
 watch(currentProperty, (property) => {
     if(!property)
@@ -29,12 +33,8 @@ watch(currentProperty, (property) => {
     address.value = property?.address;
 
     if(property?.rooms.length > 0)
-        rooms.value = structuredClone(property?.rooms);
+        rooms.value = structuredClone(toRaw(property?.rooms));
 });
-
-function updateProperty(){
-    console.log(rooms.value);
-}
 
 function createRoom(){
     const room = {
@@ -42,26 +42,80 @@ function createRoom(){
         propertyId: currentBusinessId.value,
         name: '',
         checklist: [],
-        newItem: true
+        newRoom: true
     };
 
     rooms.value.push(room);
 }
 
+async function saveProperty(){
+    if(!currentBusinessId.value){
+        error.value = 'Invalid Business Id';
+        return;
+    }
+
+    if(!currentProperty.value?._id){
+        error.value = 'Invalid Property';
+        return;
+    }
+
+    loading.value = true;
+    try{
+        const roomsToSave = [];
+
+        rooms.value.forEach((room, indexRoom) => {
+            const roomCopy = structuredClone(toRaw(room));
+            roomCopy.order = indexRoom;
+            if(room?.newRoom){
+                delete roomCopy.newRoom;
+                delete roomCopy._id;
+            }
+
+            roomCopy.checklist.forEach((item, indexItem) => {
+                if(item?.newItem){
+                    delete item._id;
+                    delete item.newItem
+                }
+                item.order = indexItem;
+            });
+
+            roomsToSave.push(roomCopy);
+        });
+
+        const property = {
+            name: name.value,
+            address: address.value,
+            rooms: roomsToSave
+        };
+
+        await updateProperty(currentBusinessId.value, currentProperty.value?._id, property);
+        await loadProperty(currentBusinessId.value, currentProperty.value?._id);
+
+        error.value = null;
+    } catch(e){
+        error.value = e.message;
+    } finally{
+        loading.value = false;
+    }
+}
+
 </script>
 <template>
 <ExistingProperty>
-    <form @submit.prevent="updateProperty" class="property-edit">
+    <form @submit.prevent="saveProperty" class="property-edit">
         
         <div class="property-edit__title">
             <h2>Editing Property</h2>
-            <button
+            <LoadingButton
                 class="btn-primary"
                 type="submit"
+                :loading
             >
                 Save Changes
-            </button>
+            </LoadingButton>
         </div>
+
+        <p v-if="error" class="error">{{ error }}</p>
 
         <div class="property-edit__info">
             <h3 class="property-edit__header property-edit__header-txt">Base Info</h3>
@@ -125,7 +179,7 @@ function createRoom(){
                             :list="rooms"
                             :index
                             :item="room"
-                            @list-updated="(list) => rooms = list"
+                            @list-updated="(list) => rooms = toRaw(list)"
                         />
                     </div>
                 </li>

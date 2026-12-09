@@ -11,7 +11,7 @@ const { room } = defineProps({
 });
 
 const dropdownOpen = ref(false);
-const editingRoomName = ref(true);
+const editingRoomName = ref(false);
 
 addEmptyItem();
 
@@ -58,13 +58,16 @@ function findItemIndex(itemId){
         >
             <div class="room-edit__dropdown-cont">
                 <input 
+                    v-if="editingRoomName"
                     placeholder="Room Name"
                     v-model="room.name"
                     class="room-edit__name"
-                    :disabled="!editingRoomName"
                     @click.stop
                     @keydown.enter.prevent
+                    required
                 />
+                <h4 v-else class="room-edit__name">{{ room.name }}</h4>
+
                 <button
                     class="btn-primary"
                     @click.stop="editingRoomName = !editingRoomName"
@@ -138,25 +141,31 @@ function findItemIndex(itemId){
     flex-direction: row;
     gap: var(--space-3);
     justify-content: space-between;
+    align-items: flex-end;
     width: 100%;
 }
 
 .room-edit__name{
-    border-color: var(--color-grey-dark);
     text-align: start;
-    background: var(--color-grey-light);
-    padding: none;
-    font-family: var(--font-heading);
-    text-transform: uppercase;
     font-weight: var(--font-weight-lg);
     width: clamp(150px, 40vw, 600px);
-    transition: background 100ms ease;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
 }
 
-.room-edit__name:disabled{
-    border-color: transparent;
-    background: var(--color-white);
-    cursor: pointer;
+.room-edit__name:is(h4){
+    padding: var(--space-3);
+}
+
+.room-edit__name:is(input){
+    border-color: var(--color-grey-dark);
+    background: var(--color-grey-light);
+    font-family: var(--font-heading);
+    padding: none;
+}
+
+.room-edit__name:invalid{
+    border-color: var(--color-red);
 }
 
 .room-edit__checklist{
@@ -188,6 +197,7 @@ function findItemIndex(itemId){
 
 .room-edit-checklist-item-content{
     width: 100%;
+    cursor: text;
 }
 
 .room-edit__add-btn{

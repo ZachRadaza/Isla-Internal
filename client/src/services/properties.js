@@ -10,8 +10,12 @@ export async function getProperty(businessId, propertyId){
     return httpRequest.get(`${PROPERTY_ENDPOINT}/${businessId}/${propertyId}`);
 }
 
-export async function insertProperty(businessId, property){
-    return httpRequest.post(`${PROPERTY_ENDPOINT}/`, { ...property, businessId, rooms: [] });
+export async function insertProperty(businessId, { name, address }){
+    return httpRequest.post(`${PROPERTY_ENDPOINT}/`, { name, address, businessId, rooms: [] });
+}
+
+export async function updateProperty(businessId, propertyId, { name, address, rooms }){
+    return httpRequest.put(`${PROPERTY_ENDPOINT}/${propertyId}`, { name, address, rooms, businessId });
 }
 
 export async function removeProperty(businessId, propertyId){

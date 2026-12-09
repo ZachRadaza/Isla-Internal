@@ -1,29 +1,43 @@
 import { ObjectId } from "mongodb";
 import { getMongoDb } from "../db/mongo.js";
+import { deleteAllRoomItems, getRoomItems, updateRoomItems } from "./items.js";
 
 const ROOM_COLLECTION = 'rooms';
 
 export async function getRoom(roomId){
-    return getMongoDb()
-        .collection(ROOM_COLLECTION)
-        .findOne(
-            { _id: new ObjectId(roomId), deleted: { $ne: true } },
-            { projection: { deleted: 0 }}
-        );
+    const [checklist, room] = await Promise.all([
+        getRoomItems(roomId),
+        getMongoDb()
+            .collection(ROOM_COLLECTION)
+            .findOne(
+                { _id: new ObjectId(roomId), deleted: { $ne: true } },
+                { projection: { deleted: 0 }}
+            )
+    ]);
+ 
+    return { ...room, checklist };
 }
 
 export async function getPropertyRooms(propertyId){
-    return getMongoDb()
+    const rooms = await getMongoDb()
         .collection(ROOM_COLLECTION)
         .find(
             { propertyId: new ObjectId(propertyId), deleted: { $ne: true } },
             { projection: { deleted: 0 }}
         )
+        .sort({ order: 1 })
         .toArray();
+
+    const propertyRooms = Promise.all(rooms.map(async (room) => {
+        const checklist = await getRoomItems(room._id);
+        return { ...room, checklist };
+    }));
+
+    return propertyRooms;
 }
 
 export async function insertRoom({ propertyId, name, checklist }){
-    return getMongoDb()
+    const inserted = await getMongoDb()
         .collection(ROOM_COLLECTION)
         .insertOne({
             propertyId: new ObjectId(propertyId),
@@ -33,9 +47,27 @@ export async function insertRoom({ propertyId, name, checklist }){
             updatedAt: null,
             deleted: false
         });
+
+    await updateRoomItems({ roomId: inserted.insertedId, items: checklist })
+
+    return inserted;
 }
 
 export async function insertRooms(rooms, propertyId){
+    if(rooms?.length === 0)
+        return;
+
+    const roomsWithIds = rooms.map((room) => ({
+        ...room,
+        _id: new ObjectId()
+    }));
+
+    await Promise.all(
+        roomsWithIds.map(({ _id, checklist }) =>
+            updateRoomItems({ roomId: _id, items: checklist ?? [] })
+        )
+    );
+
     return getMongoDb()
         .collection(ROOM_COLLECTION)
         .bulkWrite(
@@ -44,7 +76,6 @@ export async function insertRooms(rooms, propertyId){
                     document: {
                         propertyId: new ObjectId(propertyId),
                         name,
-                        checklist,
                         createdAt: new Date(),
                         updatedAt: null,
                         deleted: false
@@ -55,6 +86,10 @@ export async function insertRooms(rooms, propertyId){
 }
 
 export async function updateRoom({ roomId, updates }){
+    await updateRoomItems({ roomId, items: updates?.checklist })
+    delete updates?.checklist;
+    delete updates?.propertyId;
+
     return getMongoDb()
         .collection(ROOM_COLLECTION)
         .updateOne(
@@ -63,14 +98,30 @@ export async function updateRoom({ roomId, updates }){
         )
 }
 
-export async function updateRooms({ rooms, propertyId }){
+export async function updateRooms({ rooms, propertyId }) {
+    if(rooms?.length === 0)
+        return;
+
+    const roomsWithIds = rooms.map(({ propertyId, ...room}) => ({
+        ...room,
+        _id: room._id
+            ? new ObjectId(room._id)
+            : new ObjectId()
+    }));
+
+    await Promise.all(
+        roomsWithIds.map(({ _id, checklist }) =>
+            updateRoomItems({ roomId: _id, items: checklist ?? [] })
+        )
+    );
+
     return getMongoDb()
         .collection(ROOM_COLLECTION)
         .bulkWrite(
-            rooms.map(({ _id, ...updates }) => ({
+            roomsWithIds.map(({ _id, checklist, createdAt, ...updates }) => ({
                 updateOne: {
-                    filter: { _id: new ObjectId(_id) },
-                    update: { 
+                    filter: { _id },
+                    update: {
                         $set: { ...updates, updatedAt: new Date() },
                         $setOnInsert: {
                             deleted: false,
@@ -85,6 +136,8 @@ export async function updateRooms({ rooms, propertyId }){
 }
 
 export async function deleteRoom(roomId){
+    await deleteAllRoomItems(roomId);
+
     return getMongoDb()
         .collection(ROOM_COLLECTION)
         .updateOne(
@@ -94,6 +147,8 @@ export async function deleteRoom(roomId){
 }
 
 export async function deleteRooms(roomIds){
+    await Promise.all(roomIds.foreach(id => deleteAllRoomItems(id)));
+
     return getMongoDb()
         .collection(ROOM_COLLECTION)
         .updateMany(
@@ -103,6 +158,10 @@ export async function deleteRooms(roomIds){
 }
 
 export async function deleteAllPropertyRooms(propertyId){
+    const rooms = await getPropertyRooms(propertyId);
+
+    await Promise.all(rooms.foreach(room => deleteAllRoomItems(room._id)));
+
     return getMongoDb()
         .collection(ROOM_COLLECTION)
         .updateMany(

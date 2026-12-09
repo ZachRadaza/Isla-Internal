@@ -37,6 +37,8 @@ export async function insertProperty({ businessId, name, address, createdAt, upd
 }
 
 export async function updateProperty({ updates, propertyId }){
+    delete updates.businessId;
+
     return getMongoDb()
         .collection(PROPERTIES_COLLECTION)
         .updateOne(
@@ -44,7 +46,7 @@ export async function updateProperty({ updates, propertyId }){
             {
                 $set: {
                     ...updates,
-                    updatedAt: new Date()
+                    updatedAt: new Date(),
                 }
             }
         );

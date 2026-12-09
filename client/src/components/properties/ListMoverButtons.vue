@@ -1,4 +1,6 @@
 <script setup>
+import { toRaw } from 'vue';
+
 
 const { list, index, item } = defineProps({
     list: {
@@ -22,7 +24,7 @@ async function itemUp(itemId){
         return;
 
     const cleared = itemDeleteHelper(itemId);
-    const moved = cleared.toSpliced(index - 1, 0, item);
+    const moved = cleared.toSpliced(index - 1, 0, toRaw(item));
     emit('list-updated', moved);
 }
 
@@ -31,7 +33,7 @@ function itemDown(itemId){
         return;
 
     const cleared = itemDeleteHelper(itemId);
-    const moved = cleared.toSpliced(index + 1, 0, item);
+    const moved = cleared.toSpliced(index + 1, 0, toRaw(item));
     emit('list-updated', moved);
 }
 
@@ -41,7 +43,7 @@ function itemDelete(itemId){
 }
 
 function itemDeleteHelper(itemId){
-    return list.filter((item) => item._id !== itemId);
+    return toRaw(list).filter((item) => item._id !== itemId);
 }
 
 </script>
