@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import DropdownButton from '../global/DropdownButton.vue';
 import ListMoverButtons from './ListMoverButtons.vue';
 import EditIcon from '../icons/EditIcon.vue';
@@ -24,9 +24,10 @@ function addEmptyItem(){
     createItem();
 }
 
-function createItem(itemId){
+async function createItem(itemId){
+    const newItemId = crypto.randomUUID();
     const item = {
-        _id: crypto.randomUUID(),
+        _id: newItemId,
         content: '',
         newItem: true
     };
@@ -37,6 +38,11 @@ function createItem(itemId){
         const { index } = findItemIndex(itemId);
         room.checklist.splice(index + 1, 0, item);
     }
+    
+    await nextTick();
+
+    const itemInput = document.querySelector(`[data-item-id="${newItemId}"] input`);
+    itemInput?.focus();
 }
 
 function findItemIndex(itemId){
@@ -96,6 +102,7 @@ function addToRemovedChecklist(item){
                     <li 
                         v-for="(item, index) in room.checklist" 
                         :key="item._id"
+                        :data-item-id="item._id"
                     >
                         <div class="room-edit__checklist-item">
                             <span class="room-edit__checklist-num">{{ index + 1 }}.</span>
