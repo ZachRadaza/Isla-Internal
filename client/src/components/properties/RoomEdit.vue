@@ -2,6 +2,8 @@
 import { ref } from 'vue';
 import DropdownButton from '../global/DropdownButton.vue';
 import ListMoverButtons from './ListMoverButtons.vue';
+import EditIcon from '../icons/EditIcon.vue';
+import AddIcon from '../icons/AddIcon.vue';
 
 const { room } = defineProps({
     room: {
@@ -76,10 +78,11 @@ function addToRemovedChecklist(item){
                 <h4 v-else class="room-edit__name">{{ room.name }}</h4>
 
                 <button
-                    class="btn-primary"
+                    class="btn-primary btn-icon-text"
                     @click.stop="editingRoomName = !editingRoomName"
                     type="button"
                 >
+                    <EditIcon />
                     Edit Room Name
                 </button>
             </div>
@@ -117,10 +120,11 @@ function addToRemovedChecklist(item){
                 </TransitionGroup>
 
                 <button
-                    class="btn-primary room-edit__add-btn"
+                    class="btn-primary room-edit__add-btn btn-icon-text"
                     @click="createItem()"
                     type="button"
                 >
+                    <AddIcon />
                     Add Item
                 </button>
             </ol>

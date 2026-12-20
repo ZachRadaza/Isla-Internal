@@ -167,7 +167,7 @@ button, .btn{
     font-family: var(--font-body);
     font-size: var(--font-size-md);
     text-align: center;
-    transition: background 100ms ease, color 100ms ease;
+    transition: background 100ms ease, color 100ms ease, opacity 100ms ease;
     cursor: pointer;
 }
 
@@ -217,6 +217,9 @@ button, .btn{
     border: none;
     background: transparent;
     padding: var(--space-2);
+    color: var(--color-black);
+    fill: var(--color-black);
+    stroke: var(--color-black);
 }
 .btn-icon:is(:hover, :focus-visible){
     background: transparent;
@@ -227,6 +230,22 @@ button, .btn{
 
 .btn-icon .icon{
     width: var(--space-5);
+    height: var(--space-5);
+}
+
+.btn-icon-text{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    fill: var(--color-white);
+    color: var(--color-white);
+    stroke: var(--color-white);
+}
+
+.btn-icon-text .icon{
+    width: var(--space-4);
     height: var(--space-5);
 }
 

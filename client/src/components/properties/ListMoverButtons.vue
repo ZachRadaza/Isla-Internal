@@ -1,5 +1,7 @@
 <script setup>
 import { toRaw } from 'vue';
+import FullArrowIcon from '../icons/FullArrowIcon.vue';
+import TrashIcon from '../icons/TrashIcon.vue';
 
 
 const { list, deletedList, index, item } = defineProps({
@@ -54,21 +56,24 @@ function itemDeleteHelper(itemId){
             v-if="index !== 0" 
             @click="itemUp(item?._id)"
             type="button"
+            class="btn-icon"
         >
-            up
+            <FullArrowIcon />
         </button>
         <button 
             v-if="index !== list.length - 1" 
             @click="itemDown(item?._id)"
-            type="button"    
+            type="button"  
+            class="btn-icon"  
         >
-            down
+            <FullArrowIcon class="list-mover-btns__down-arrow"/>
         </button>
         <button 
             @click="itemDelete(item._id)"
             type="button"
+            class="btn-icon"
         >
-            delete
+            <TrashIcon class="list-mover-btns__trash"/>
         </button>
     </div>
 </template>
@@ -77,7 +82,18 @@ function itemDeleteHelper(itemId){
 .list-mover-btns{
     display: flex;
     flex-direction: row;
-    gap: var(--space-3);
+    gap: var(--space-1);
 }
 
+.list-mover-btns__down-arrow{
+    rotate: 180deg;
+}
+
+.list-mover-btns__trash{
+    fill: var(--color-red);
+}
+
+.list-mover-btns__trash:is(:hover, :focus-visible){
+    opacity: 0.85;
+}
 </style>

@@ -8,6 +8,8 @@ import useProperties from '../../composables/useProperties.js';
 import ListMoverButtons from '../../components/properties/ListMoverButtons.vue';
 import LoadingButton from '../../components/global/LoadingButton.vue';
 import { updateProperty } from '../../services/properties.js';
+import AddIcon from '../../components/icons/AddIcon.vue';
+import SaveIcon from '../../components/icons/SaveIcon.vue';
 
 const ROOM_TABS = Object.freeze({
     'CONTENT': 'content',
@@ -114,10 +116,11 @@ async function saveProperty(){
         <div class="property-edit__title">
             <h2>Editing Property</h2>
             <LoadingButton
-                class="btn-primary"
+                class="btn-primary btn-icon-text"
                 type="submit"
                 :loading
             >
+                <SaveIcon />
                 Save Changes
             </LoadingButton>
         </div>
@@ -166,10 +169,11 @@ async function saveProperty(){
                 <RoomEdit v-for="room in rooms" :room />
 
                 <button 
-                    class="btn-primary"
+                    class="btn-primary btn-icon-text"
                     @click="createRoom"    
                     type="button"
                 >
+                    <AddIcon />
                     Add Room
                 </button>
             </div>

@@ -1,4 +1,7 @@
 <script setup>
+import EditIcon from '../icons/EditIcon.vue';
+import TrashIcon from '../icons/TrashIcon.vue';
+
 
 const { property } = defineProps({
     property: {
@@ -24,12 +27,14 @@ function deleteProperty(){
 
             <div class="property-comp__header-btns">
                 <RouterLink 
-                    class="btn" 
+                    class="btn btn-icon" 
                     :to="`/properties/edit/${property?._id}`"    
                 >
-                    Edit
+                    <EditIcon />
                 </RouterLink>
-                <button @click="deleteProperty">Delete</button>
+                <button class="btn-icon property-comp__trash" @click="deleteProperty">
+                    <TrashIcon />
+                </button>
             </div>
         </div>
 
@@ -89,6 +94,14 @@ function deleteProperty(){
     display: flex;
     flex-direction: row;
     gap: var(--space-2);
+}
+
+.property-comp__trash{
+    fill: var(--color-red);
+}
+
+.property-comp__trash:is(:hover, :focus-visible){
+    opacity: 0.85;
 }
 
 </style>

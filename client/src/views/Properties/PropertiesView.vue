@@ -7,6 +7,7 @@ import useUser from '../../composables/useUser.js';
 import useProperties from '../../composables/useProperties.js';
 import LoadingOverlay from '../../components/global/LoadingOverlay.vue';
 import DeletePropertyDialog from '../../components/properties/DeletePropertyDialog.vue';
+import AddIcon from '../../components/icons/AddIcon.vue';
 
 const { currentBusinessId } = useBusinessMember();
 const { runOnUserLoad } = useUser();
@@ -41,7 +42,10 @@ function deleteProperty(property){
         />
     </div>
 
-    <button class="btn-primary" @click="addPropertyDialog.openDialog()">Add Property</button>
+    <button class="btn-primary btn-icon-text" @click="addPropertyDialog.openDialog()">
+        <AddIcon />
+        Add Property
+    </button>
 
     <AddPropertyDialog ref="addPropertyDialog"/>
     <DeletePropertyDialog ref="deletePropertyDialog"/>

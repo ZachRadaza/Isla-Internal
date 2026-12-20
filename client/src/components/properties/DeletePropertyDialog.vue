@@ -55,7 +55,7 @@ defineExpose({
             <div class="delete-property__btns">
                 <LoadingButton 
                     :loading 
-                    class="btn-primary"
+                    class="btn-primary delete-property__confirm"
                     @click="deleteProperty"
                 >
                     Delete
@@ -82,5 +82,14 @@ defineExpose({
     gap: var(--space-4);
     align-items: center;
     justify-content: center;
+}
+
+.delete-property__confirm{
+    background: var(--color-red);
+    border: var(--color-red);
+}
+
+.delete-property__confirm:is(:hover, :focus-visible){
+    opacity: 0.85;
 }
 </style>
