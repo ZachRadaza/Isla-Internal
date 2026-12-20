@@ -125,7 +125,7 @@ export async function updateRooms({ rooms, propertyId }) {
     return getMongoDb()
         .collection(ROOM_COLLECTION)
         .bulkWrite(
-            roomsWithIds.map(({ _id, checklist, createdAt, ...updates }) => ({
+            roomsWithIds.map(({ _id, checklist, createdAt, checklistItemsDeleted, ...updates }) => ({
                 updateOne: {
                     filter: { _id },
                     update: {
