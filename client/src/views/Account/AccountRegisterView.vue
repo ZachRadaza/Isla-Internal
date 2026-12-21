@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import useUser from '../../composables/useUser.js';
 import InputLabel from '../../components/global/InputLabel.vue';
 import LoadingButton from '../../components/global/LoadingButton.vue';
+import PasswordInput from '../../components/account/PasswordInput.vue';
 
 const { register, loading, error } = useUser();
 
@@ -49,12 +50,11 @@ async function registerUser(){
                 placeholder="islavilla@gmail.com"
                 required
             />
-            <InputLabel 
+            <PasswordInput 
                 v-model="password"
                 label="Password"
-                type="password"
                 placeholder="super secret password"
-                required
+                required            
             />
 
             <LoadingButton
