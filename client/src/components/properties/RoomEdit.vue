@@ -155,6 +155,10 @@ function addToRemovedChecklist(item){
     gap: var(--space-3);
 }
 
+.room-edit__dropdown:is(:hover, :focus-visible) .room-edit__name:is(h4){
+    color: var(--color-blue);
+}
+
 .room-edit__dropdown-cont{
     display: flex;
     flex-direction: row;
@@ -221,33 +225,5 @@ function addToRemovedChecklist(item){
 
 .room-edit__add-btn{
     margin: var(--space-3);
-}
-
-/* Transition */
-.checklist-enter-active,
-.checklist-leave-active {
-    overflow: hidden;
-    transition: max-height 500ms ease;
-}
-
-.checklist-enter-from,
-.checklist-leave-to {
-    max-height: 0;
-}
-
-.checklist-enter-to,
-.checklist-leave-from {
-    max-height: 500px;
-}
-
-.item-enter-active,
-.item-leave-active {
-    transition: transform 150ms ease, opacity 100ms ease;
-}
-
-.item-enter-from,
-.item-leave-to {
-    opacity: 0;
-    transform: translateX(var(--space-2));
 }
 </style>

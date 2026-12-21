@@ -115,14 +115,25 @@ async function saveProperty(){
         
         <div class="property-edit__title">
             <h2>Editing Property</h2>
-            <LoadingButton
-                class="btn-primary btn-icon-text"
-                type="submit"
-                :loading
-            >
-                <SaveIcon />
-                Save Changes
-            </LoadingButton>
+
+            <div class="property-edit__title-btns">
+                <RouterLink
+                    class="btn"
+                    :to="`/properties/content/${currentProperty?._id}`"
+                    type="button"
+                >
+                    View Property
+                </RouterLink>
+
+                <LoadingButton
+                    class="btn-primary btn-icon-text"
+                    type="submit"
+                    :loading
+                >
+                    <SaveIcon />
+                    Save Changes
+                </LoadingButton>
+            </div>
         </div>
 
         <p v-if="error" class="error">{{ error }}</p>
@@ -166,7 +177,7 @@ async function saveProperty(){
                 v-if="roomTab === ROOM_TABS.CONTENT"
                 class="property-edit__room-content"
             >
-                <RoomEdit v-for="room in rooms" :room />
+                <RoomEdit v-for="room in rooms" :key="room._id" :room />
 
                 <button 
                     class="btn-primary btn-icon-text"
@@ -213,6 +224,12 @@ async function saveProperty(){
     flex-direction: row;
     justify-content: space-between;
     align-items: flex-start;
+}
+
+.property-edit__title-btns{
+    display: flex;
+    flex-direction: row;
+    gap: var(--space-3);
 }
 
 .property-edit__header{

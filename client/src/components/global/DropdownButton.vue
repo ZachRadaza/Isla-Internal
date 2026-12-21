@@ -26,6 +26,10 @@ defineProps({
 .dropdown-btn{
     border-bottom: var(--border-wd-sm) solid var(--color-black);
     border-radius: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: start;
+    justify-content: space-between;
 }
 
 .dropdown-btn:is(:hover, :focus-visible){
