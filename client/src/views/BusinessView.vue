@@ -6,6 +6,9 @@ import useUser from '../composables/useUser';
 import LoadingButton from '../components/global/LoadingButton.vue';
 import LoadingOverlay from '../components/global/LoadingOverlay.vue';
 import useBusiness from '../composables/useBusiness.js';
+import SaveIcon from '../components/icons/SaveIcon.vue';
+import EditIcon from '../components/icons/EditIcon.vue';
+import DuplicateEmailDialog from '../components/business/DuplicateEmailDialog.vue';
 
 const ROLE_OWNER = 'owner';
 
@@ -33,6 +36,7 @@ const isVerifiedEmailsEditing = ref(false);
 const verifiedEmailToAdd = ref('');
 const loadingEmail = ref(false);
 const errorEmail = ref(null);
+const duplicateEmailDialog = ref(null);
 
 runOnUserLoad(() => {
     if(!currentBusinessId.value)
@@ -153,7 +157,12 @@ async function saveVerifiedEmails(){
 
         window.location.reload();
     } catch(e){
-        errorEmail.value = e;
+        //duplicate email
+        if(e.status === 409)
+            duplicateEmailDialog.value.openDialog();
+        else
+            errorEmail.value = e.message;
+        
     } finally{
         loadingEmail.value = false;
     }
@@ -189,17 +198,20 @@ function cancelVerifiedEmails(){
                         <button 
                             v-if="!isBusinessMembersEditing"
                             @click="isBusinessMembersEditing = !isBusinessMembersEditing"
+                            class="btn-icon-text"
                         >
-                            Edit Roles
+                            <EditIcon />
+                            Edit
                         </button>
 
                         <template v-else>
                             <button @click="cancelBusinessMembers">Cancel</button>
                             <LoadingButton
                                 @click="saveBusinessMember"
-                                class="btn-primary"
+                                class="btn-primary btn-icon-text"
                                 :loading="loadingMember"
                             >
+                                <SaveIcon />
                                 Save
                             </LoadingButton>
                         </template>
@@ -248,7 +260,9 @@ function cancelVerifiedEmails(){
                     <button
                         v-if="!isVerifiedEmailsEditing"
                         @click="isVerifiedEmailsEditing = !isVerifiedEmailsEditing"
+                        class="btn-icon-text"
                     >
+                        <EditIcon />
                         Edit
                     </button>
                     <div v-else class="business__verified-emails-header-btns">
@@ -256,14 +270,17 @@ function cancelVerifiedEmails(){
                             Cancel
                         </button>
                         <LoadingButton 
-                            class="btn-primary" 
+                            class="btn-primary btn-icon-text" 
                             :loading="loadingEmail"
                             @click="saveVerifiedEmails"
                         >
+                            <SaveIcon />
                             Save
                         </LoadingButton>
                     </div>
                 </div>
+
+                <p class="error">{{ errorEmail }}</p>
 
                 <!-- Verified Email list-->
                 <ol class="business__verified-emails-list">
@@ -297,7 +314,9 @@ function cancelVerifiedEmails(){
                     </li>
                 </ol>
             </div>
-        </div>        
+        </div>
+        
+        <DuplicateEmailDialog ref="duplicateEmailDialog"/>
     </main>
 </template>
 <style scoped>

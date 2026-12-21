@@ -9,6 +9,8 @@ defineProps({
     }
 });
 
+const emit = defineEmits(['dialogClosed']);
+
 const dialog = ref(null);
 
 function openDialog(){
@@ -16,6 +18,7 @@ function openDialog(){
 }
 
 function closeDialog(){
+    emit('dialogClosed');
     dialog.value?.close();
 }
 
