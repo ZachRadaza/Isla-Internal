@@ -85,6 +85,10 @@ body, p{
     margin: 0;
 }
 
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
 h1, h2, h3, h4, h5, h6{
     font-family: var(--font-heading);
     line-height: 1.2;
@@ -108,6 +112,14 @@ h6{ font-size: var(--font-size-xs) }
 
 .success{
     color: var(--color-green);
+}
+
+.sub-text{
+    color: var(--color-grey-dark);
+}
+
+.hidden{ 
+    opacity: 0;
 }
 
 /* tags */
@@ -149,13 +161,15 @@ button, .btn{
     all: unset;
     background: var(--color-white);
     color: var(--color-black);
+    fill: var(--color-black);
+    stroke: var(--color-black);
     border: var(--border-wd-sm) solid var(--color-black);
     border-radius: var(--border-rd-md);
     padding: var(--space-3);
     font-family: var(--font-body);
     font-size: var(--font-size-md);
     text-align: center;
-    transition: background 100ms ease, color 100ms ease;
+    transition: background 100ms ease, color 100ms ease, opacity 100ms ease;
     cursor: pointer;
 }
 
@@ -172,7 +186,9 @@ button, .btn{
 
 .btn-primary{
     background: var(--color-black);
-    color: var(--color-white)
+    color: var(--color-white);
+    fill: var(--color-white);
+    stroke: var(--color-white);
 }
 
 .btn-primary:is(:hover, :focus-visible){
@@ -189,16 +205,55 @@ button, .btn{
     background: transparent;
     border: none;
     color: var(--color-black);
+    fill: var(--color-black);
+    stroke: var(--color-black);
 }
 
 .btn-no-bg:is(:hover, :focus-visible){
     color: var(--color-grey-dark);
+    stroke: var(--color-grey-dark);
+    fill: var(--color-grey-dark);
     opacity: 0.9;
 }
 
 .btn-no-bg:disabled{
     color: var(--color-grey-dark);
+    stroke: var(--color-grey-dark);
+    fill: var(--color-grey-dark);
     opacity: 0.7;
+}
+
+.btn-icon{
+    border: none;
+    background: transparent;
+    padding: var(--space-2);
+    color: var(--color-black);
+    fill: var(--color-black);
+    stroke: var(--color-black);
+}
+.btn-icon:is(:hover, :focus-visible){
+    background: transparent;
+    color: var(--color-blue);
+    fill: var(--color-blue);
+    stroke: var(--color-blue);
+}
+
+.btn-icon .icon{
+    width: var(--space-5);
+    height: var(--space-5);
+}
+
+.btn-icon-text{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+}
+
+.btn-icon-text .icon{
+    width: var(--space-4);
+    height: var(--space-5);
 }
 
 /* input and textarea */
@@ -287,5 +342,33 @@ input[type="checkbox"]:checked:is(:hover, :focus-visible){
     padding: var(--space-6);
     width: 400px;
     margin: var(--space-7) auto 0 auto;
+}
+
+/* Checklist Transitions */
+.checklist-enter-active,
+.checklist-leave-active {
+    overflow: hidden;
+    transition: max-height 500ms ease;
+}
+
+.checklist-enter-from,
+.checklist-leave-to {
+    max-height: 0;
+}
+
+.checklist-enter-to,
+.checklist-leave-from {
+    max-height: 500px;
+}
+
+.item-enter-active,
+.item-leave-active {
+    transition: transform 150ms ease, opacity 100ms ease;
+}
+
+.item-enter-from,
+.item-leave-to {
+    opacity: 0;
+    transform: translateX(var(--space-2));
 }
 </style>

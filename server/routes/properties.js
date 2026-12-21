@@ -2,7 +2,7 @@ import { Router } from "express";
 import { requireBusinessId } from "./business.js";
 import { isDuplicateHandler, isValidString } from "../services/utils.js";
 import { insertProperty, deleteProperty, getBusinessProperties, getProperty, updateProperty } from "../services/properties.js";
-import { insertRooms, deleteAllPropertyRooms, updateRooms } from "../services/rooms.js";
+import { insertRooms, deleteAllPropertyRooms, updateRooms, getPropertyRooms, deleteRooms } from "../services/rooms.js";
 import { caninsertProperty, canDeleteProperty, canEditProperty, canViewProperty } from "../middleware/permissions.js";
 import { requireAuth } from "../middleware/auth.js";
 
@@ -22,7 +22,7 @@ const requirePropertyId = (req, res, next) => {
 const extractPropertyFields = (req, res, next) => {
     const { businessId, name, address, rooms } = req.body;
 
-    if(!isValidString(businessId) || !isValidString(name) || !isValidString(address) || !rooms)
+    if(!isValidString(businessId) || !isValidString(name))
         return res.status(404).json({
             message: 'lacking property fields'
         });
@@ -58,7 +58,15 @@ async function listProperty(req, res, next){
     try{
         const { propertyId } = req.params;
 
-        const property = await getProperty(propertyId);
+        const [propertySolo, rooms] = await Promise.all([
+            getProperty(propertyId),
+            getPropertyRooms(propertyId)
+        ]);
+
+        const property = {
+            rooms,
+            ...propertySolo
+        };
 
         return res.status(200).json({
             property
@@ -69,13 +77,15 @@ async function listProperty(req, res, next){
 }
 
 async function createProperty(req, res, next){
-    const { _id } = await insertProperty(req.property);
+    const { insertedId: _id } = await insertProperty(req.property);
     const addedProperty = { _id, ...req.property };
+    let rooms = [];
 
-    const { insertedIds } = await insertRooms(req.rooms, _id);
+    if(req.rooms?.length > 0){
+        const { insertedIds } = await insertRooms(req.rooms, _id);
 
-    const rooms = Object.values(insertedIds).map((id, i) => ({ ...req.rooms[i], _id: id }));
-    
+        rooms = Object.values(insertedIds).map((id, i) => ({ ...req.rooms[i], _id: id }));
+    }
     const retProperty = { rooms, ...addedProperty };
 
     res.status(200).json({
@@ -85,17 +95,13 @@ async function createProperty(req, res, next){
 
 async function editProperty(req, res, next){
     const { propertyId } = req.params;
-    const { rooms, ...updates } = req.body;
+    const { rooms, roomsDeleted, ...updates } = req.body;
 
-    const [propertyUpdated, roomsUpdated] = await Promise.all([
+    const [propertyUpdated, roomsUpdated, roomsRemoved] = await Promise.all([
         updateProperty({ updates, propertyId }),
-        updateRooms({ rooms, propertyId })
+        updateRooms({ rooms, propertyId }),
+        deleteRooms(roomsDeleted)
     ]);
-
-    if(propertyUpdated.modifiedCount === 0 || roomsUpdated.modifiedCount === 0)
-        return res.status(404).json({
-            message: 'nothing was updated'
-        });
 
     res.status(201).json({
         property: req.body
@@ -110,10 +116,7 @@ async function removeProperty(req, res, next){
             deleteProperty(propertyId),
             deleteAllPropertyRooms(propertyId)
         ]);
-
-        res.status(204).json({
-            message: 'deleted property and rooms'
-        });
+        res.status(204).json({});
     } catch(error){
         next(error);
     }
@@ -121,7 +124,7 @@ async function removeProperty(req, res, next){
 
 propertiesRouter.get('/business/:businessId', requireAuth, requireBusinessId, canViewProperty, listBusinessProperties);
 propertiesRouter.post('/', requireAuth, requireBusinessId, caninsertProperty, extractPropertyFields, isDuplicateHandler(createProperty));
-propertiesRouter.get('/:propertyId', requireAuth, requireBusinessId, canViewProperty, requirePropertyId, listProperty);
+propertiesRouter.get('/:businessId/:propertyId', requireAuth, requireBusinessId, canViewProperty, requirePropertyId, listProperty);
 propertiesRouter.put('/:propertyId', requireAuth, requireBusinessId, canEditProperty, requirePropertyId, isDuplicateHandler(editProperty));
 propertiesRouter.delete('/:propertyId', requireAuth, requireBusinessId, canDeleteProperty, requirePropertyId, removeProperty);
 

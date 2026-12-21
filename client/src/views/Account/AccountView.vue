@@ -1,8 +1,8 @@
 <script setup>
-import BusinessButton from '../components/business/BusinessButton.vue';
-import useBusiness from '../composables/useBusiness';
-import useBusinessMember from '../composables/useBusinessMember.js';
-import useUser from '../composables/useUser';
+import BusinessButton from '../../components/business/BusinessButton.vue';
+import useBusiness from '../../composables/useBusiness';
+import useBusinessMember from '../../composables/useBusinessMember.js';
+import useUser from '../../composables/useUser.js';
 
 const { isLoggedIn, logout, user } = useUser();
 const { userBusinesses } = useBusiness();

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, toRaw, watch } from 'vue';
+import { computed, ref, toRaw } from 'vue';
 import { getBusinessMembers, getRoles, getVerifiedEmails, updateBusinessMembers, updateVerifiedEmails } from '../services/business';
 import useBusinessMember from '../composables/useBusinessMember';
 import useUser from '../composables/useUser';
@@ -11,7 +11,7 @@ const ROLE_OWNER = 'owner';
 
 const { currentBusinessId, member } = useBusinessMember();
 const { userBusinesses } = useBusiness();
-const { userInitialized } = useUser();
+const { runOnUserLoad } = useUser();
 
 const currentBusiness = computed(() => userBusinesses.value.find((business) => business._id === currentBusinessId.value));
 const canEditMembers = computed(() => member.value?.permissions.includes('manage_members') ?? false);
@@ -34,14 +34,14 @@ const verifiedEmailToAdd = ref('');
 const loadingEmail = ref(false);
 const errorEmail = ref(null);
 
-watch(userInitialized, () => {
+runOnUserLoad(() => {
     if(!currentBusinessId.value)
         return;
 
     loadRoles();
     loadBusinessMembers();
     loadVerifiedEmails();
-}, { immediate: true });
+});
 
 async function loadRoles(){
     try{

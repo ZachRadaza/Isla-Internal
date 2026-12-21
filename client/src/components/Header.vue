@@ -26,6 +26,7 @@ const userInQaBusiness = computed(() =>
             <RouterLink to="/walkthrough">Walkthrough</RouterLink>
             <RouterLink to="/todo">To Do</RouterLink>
             <RouterLink to="/business">Business</RouterLink>
+            <RouterLink to="/properties">Properties</RouterLink>
             <RouterLink to="/account">
                 <template v-if="isLoggedIn">
                     {{ user.firstName }} {{ user.lastName }}

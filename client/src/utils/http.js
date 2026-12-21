@@ -18,6 +18,11 @@ async function request(url, method, body){
 
     const response = await fetch(`/api${url}`, init);
 
+    if(response.status === 204)
+        return {
+            status: response.status
+        };
+
     const data = await response.json();
 
     if(!response.ok)
