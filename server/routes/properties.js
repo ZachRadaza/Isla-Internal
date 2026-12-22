@@ -8,7 +8,7 @@ import { requireAuth } from "../middleware/auth.js";
 
 const propertiesRouter = Router();
 
-const requirePropertyId = (req, res, next) => {
+export const requirePropertyId = (req, res, next) => {
     const { propertyId } = req.params;
     
     if(!isValidString(propertyId))
