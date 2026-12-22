@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, toRaw } from 'vue';
+import { computed, nextTick, ref, toRaw } from 'vue';
 import { getBusinessMembers, getRoles, getVerifiedEmails, updateBusinessMembers, updateVerifiedEmails } from '../services/business';
 import useBusinessMember from '../composables/useBusinessMember';
 import useUser from '../composables/useUser';
@@ -9,6 +9,7 @@ import useBusiness from '../composables/useBusiness.js';
 import SaveIcon from '../components/icons/SaveIcon.vue';
 import EditIcon from '../components/icons/EditIcon.vue';
 import DuplicateEmailDialog from '../components/business/DuplicateEmailDialog.vue';
+import AddIcon from '../components/icons/AddIcon.vue';
 
 const ROLE_OWNER = 'owner';
 
@@ -33,7 +34,6 @@ const verifiedEmails = ref([]);
 const verifiedEmailsDisplayed = ref([]);
 const verifiedEmailsDeleted = ref([]);
 const isVerifiedEmailsEditing = ref(false);
-const verifiedEmailToAdd = ref('');
 const loadingEmail = ref(false);
 const errorEmail = ref(null);
 const duplicateEmailDialog = ref(null);
@@ -123,14 +123,23 @@ async function loadVerifiedEmails(){
 
 }
 
-function addVerifiedEmail(){
+async function addVerifiedEmail(index = -1){
+    const newId = crypto.randomUUID();
     const verifiedEmail = {
-        _id: crypto.randomUUID(), 
-        email: verifiedEmailToAdd.value.toLowerCase(),
+        _id: newId, 
+        email: '',
         newlyAdded: true
     };
-    verifiedEmailsDisplayed.value.push(verifiedEmail);
-    verifiedEmailToAdd.value = '';
+
+    if(index === -1)
+        verifiedEmailsDisplayed.value.push(verifiedEmail);
+    else 
+        verifiedEmailsDisplayed.value.splice(index + 1, 0, verifiedEmail);
+
+    await nextTick();
+
+    const newEmailInput = document.querySelector(`[data-verified-email="${newId}"] input`);
+    newEmailInput?.focus();
 }
 
 function deleteVerifiedEmail(verifiedEmail){
@@ -289,29 +298,30 @@ function cancelVerifiedEmails(){
                         No Current Verified Emails
                     </div>
 
-                    <li v-for="email in verifiedEmailsDisplayed" :key="email._id">
+                    <li 
+                        v-for="(email, index) in verifiedEmailsDisplayed" 
+                        :key="email._id"
+                        :data-verified-email="email?._id"
+                    >
                         <input 
                             v-model="email.email" 
                             :disabled="!isVerifiedEmailsEditing"
+                            @keyup.enter="addVerifiedEmail(index)"
                         />
                         <button @click="deleteVerifiedEmail(email)" v-if="isVerifiedEmailsEditing">
                             Delete
                         </button>
                     </li>
-                    <!-- Adding one -->
-                    <li v-if="isVerifiedEmailsEditing">
-                        <input 
-                            v-model="verifiedEmailToAdd" 
-                            @keyup.enter="addVerifiedEmail"
-                        />
-                        <button 
-                            @click="addVerifiedEmail"
-                            class="btn-primary"
-                            :disabled="verifiedEmailToAdd.length === 0"
-                        >
-                            Add Email
-                        </button>
-                    </li>
+                    <button 
+                        v-if="isVerifiedEmailsEditing"
+                        id="business__add-email-btn"
+                        class="btn-primary btn-icon-text"
+                        @click="addVerifiedEmail(-1)"
+                        type="button"
+                    >
+                        <AddIcon />
+                        Add Email
+                    </button>
                 </ol>
             </div>
         </div>
@@ -416,6 +426,11 @@ main{
 
 .business__verified-emails-none{
     padding: var(--space-4);
+}
+
+#business__add-email-btn{
+    width: 100%;
+    box-sizing: border-box;
 }
 
 </style>
