@@ -3,6 +3,7 @@ import { requirePropertyId } from "./properties.js";
 import { requireAuth } from "../middleware/auth.js";
 import { requireBusinessId } from "./business.js";
 import { canViewProperty } from "../middleware/permissions.js";
+import { addWalkthoughDates, deleteWalkthoughDates, getWalkthroughDates } from "../services/walkthroughDates.js";
 
 const walkthroughsRouter = Router();
 
@@ -39,7 +40,13 @@ async function listPastWalkthroughHeaders(req, res, next){
 
 async function listWalkthroughDates(req, res, next){
     try{
+        const { propertyId } = req.params;
 
+        const dates = await getWalkthroughDates(propertyId);
+
+        res.status(200).json({
+            dates
+        });
     } catch(error){
         next(error);
     }
@@ -47,7 +54,13 @@ async function listWalkthroughDates(req, res, next){
 
 async function isWalkthroughToday(req, res, next){
     try{
+        const { propertyId } = req.params;
 
+        const isWalkthroughToday = await isWalkthroughToday(propertyId);
+
+        res.status(200).json({
+            isWalkthroughToday
+        });
     } catch(error){
         next(error);
     }
@@ -63,7 +76,22 @@ async function createWalkthrough(req, res, next){
 
 async function editWalkthroughDates(req, res, next){
     try{
+        const { propertyId } = req.params;
+        const { datesToAdd, datesToRemove } = req.body;
+        
+        if(datesToAdd?.length === 0 && datesToRemove.length === 0)
+            return res.status(400).json({
+                message: 'Invalid date arrays'
+            });
 
+        await Promise.all([
+            addWalkthoughDates({ propertyId, dates: datesToAdd }),
+            deleteWalkthoughDates({ propertyId, dates: datesToRemove})
+        ]);
+
+        res.status.status(200).json({
+            message: 'walkthrough dates successfully updated'
+        })
     } catch(error){
         next(error);
     }
