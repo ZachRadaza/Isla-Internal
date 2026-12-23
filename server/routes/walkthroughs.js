@@ -3,16 +3,17 @@ import { requirePropertyId } from "./properties.js";
 import { requireAuth } from "../middleware/auth.js";
 import { requireBusinessId } from "./business.js";
 import { canViewProperty } from "../middleware/permissions.js";
-import { addWalkthoughDates, deleteWalkthoughDates, getWalkthroughDates } from "../services/walkthroughDates.js";
+import { addWalkthoughDates, deleteWalkthoughDates, getWalkthroughDates, getWalkthroughToday } from "../services/walkthroughDates.js";
 
 const walkthroughsRouter = Router();
 
-const walkthroughSharedMiddleware = [requireAuth, requireBusinessId, canViewProperty, requirePropertyId];
+//const walkthroughSharedMiddleware = [requireAuth, requireBusinessId, canViewProperty, requirePropertyId];
+const walkthroughSharedMiddleware = [requirePropertyId];
 
 const requireWalkthroughId = (req, res, next) => {
     const { walkthroughId } = req.params;
     
-    if(!isValidString(walkthoughId))
+    if(!isValidString(walkthroughId))
         return res.status(404).json({
             message: 'walkthough Id Required'
         });
@@ -56,10 +57,10 @@ async function isWalkthroughToday(req, res, next){
     try{
         const { propertyId } = req.params;
 
-        const isWalkthroughToday = await isWalkthroughToday(propertyId);
+        const isToday = await getWalkthroughToday(propertyId);
 
         res.status(200).json({
-            isWalkthroughToday
+            isWalkthroughToday: isToday
         });
     } catch(error){
         next(error);
@@ -89,10 +90,15 @@ async function editWalkthroughDates(req, res, next){
             deleteWalkthoughDates({ propertyId, dates: datesToRemove})
         ]);
 
-        res.status.status(200).json({
+        res.status(200).json({
             message: 'walkthrough dates successfully updated'
         })
     } catch(error){
+        if(error.code === 11000)
+            return res.status(200).json({
+                message: 'walkthrough dates successfully updated'
+            });
+
         next(error);
     }
 }

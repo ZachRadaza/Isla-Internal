@@ -1,8 +1,9 @@
+import { ObjectId } from "mongodb";
 import { getMongoDb } from "../db/mongo.js";
 
 const WALKTHROUGH_DATES_COLLECTION = 'walkthrough_dates';
 
-export async function isWalkthroughToday(propertyId){
+export async function getWalkthroughToday(propertyId){
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -12,7 +13,7 @@ export async function isWalkthroughToday(propertyId){
     const exists = await getMongoDb()
         .collection(WALKTHROUGH_DATES_COLLECTION)
         .findOne({
-            propertyId,
+            propertyId: new ObjectId(propertyId),
             date: {
                 $gte: today,
                 $lt: tomorrow
@@ -23,10 +24,12 @@ export async function isWalkthroughToday(propertyId){
 }
 
 export async function getWalkthroughDates(propertyId){
-    return getMongoDb()
+    const dates = await getMongoDb()
         .collection(WALKTHROUGH_DATES_COLLECTION)
-        .find({ propertyId })
+        .find({ propertyId: new ObjectId(propertyId) })
         .toArray();
+    
+    return dates.map(dateDoc => dateDoc?.date);
 }
 
 export async function addWalkthoughDates({ propertyId, dates }){
@@ -34,10 +37,11 @@ export async function addWalkthoughDates({ propertyId, dates }){
         .collection(WALKTHROUGH_DATES_COLLECTION)
         .insertMany(
             dates.map(date => ({
-                propertyId,
-                date,
-                createdAt: new Date().setHours(0, 0, 0, 0)
-            }))
+                propertyId: new ObjectId(propertyId),
+                date: new Date(new Date(date).setHours(0, 0, 0, 0)),
+                createdAt: new Date()
+            })),
+            { ordered: false }
         );
 }
 
@@ -45,7 +49,7 @@ export async function deleteWalkthoughDates({ propertyId, dates }){
     return getMongoDb()
         .collection(WALKTHROUGH_DATES_COLLECTION)
         .deleteMany({
-            propertyId,
+            propertyId: new ObjectId(propertyId),
             date: { $in: dates }
         });
 }
